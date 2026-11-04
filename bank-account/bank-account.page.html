@@ -50,29 +50,4 @@
 	</div>
 
 	<div class="ion-padding"></div>
-<!-- <div *ngIf="items.length && pageConfig.showSpinner==false">
-		<section class="table">
-			<ng-container *ngFor="let i of itemsState; let j = index;">
-				<div class="row" *ngIf="i.show" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}">
-					<div class="col-checkbox cell">
-						<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
-					</div>
-					<div class="col-id cell">
-						<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]">{{i.Id}}</a>
-					</div>
-					<div [ngClass]="i.HasChild? ('bold ') : ('')" class="col-name cell">
-						<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
-						<ion-icon
-							(click)="toggleRow(itemsState, i, true);"
-							class="min-btn clickable"
-							[name]="i.HasChild? (!i.showdetail? 'chevron-forward-outline':'chevron-down-outline') : ''"
-						></ion-icon>
-						<ion-text *ngIf="!i.IDParent" class="clickable" (click)="showModal(i)" [color]="i.Color">{{i.Name}}</ion-text>
-						<ion-text *ngIf="i.IDParent" class="clickable" (click)="showModal(i)" [color]="i.Color">{{i.Code}}</ion-text>
-					</div>
-					<div class="col-money bold cell"><span *ngIf="i.IDParent">{{i.WorkingBalance | number: '1.0-0'}}</span></div>
-				</div>
-			</ng-container>
-		</section>
-	</div> -->
 </ion-content>
