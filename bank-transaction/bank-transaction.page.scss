@@ -22,11 +22,11 @@ ion-card {
 
 	&.ion-color-primary {
 		//   background:
-		//     url(/assets/bg-layers.svg) 0% 0% / cover,
+		//     url(../../../../assets/bg-layers.svg) 0% 0% / cover,
 		//     linear-gradient(90deg, rgb(127, 108, 248) 0%, rgb(120, 175, 249) 100%) 0% 0% / 100%;
 
 		background:
-			url(/assets/bg-layers.svg) 0% 0% / cover,
+			url(../../../../assets/bg-layers.svg) 0% 0% / cover,
 			linear-gradient(90deg, rgba(var(--ion-color-light-rgb, 0, 0, 0), 0.5) -100%, rgba(var(--ion-color-primary-rgb, 0, 0, 0), 1) 100%) 0% 0% / 100%;
 	}
 }
