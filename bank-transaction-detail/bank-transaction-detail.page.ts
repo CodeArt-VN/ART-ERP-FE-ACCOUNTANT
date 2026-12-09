@@ -5,9 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
 	BANK_AccountProvider,
-	BANK_IncomingPaymentProvider,
 	BANK_OutgoingPaymentProvider,
-	BANK_TransactionProvider,
 	BRA_BranchProvider,
 	CRM_ContactProvider,
 } from 'src/app/services/static/services.service';
@@ -19,6 +17,8 @@ import { IncomingPaymentSaleOrderModalPage } from '../incoming-payment-sale-orde
 import { IncomingPaymentInvoiceModalPage } from '../incoming-payment-invoice-modal/incoming-payment-invoice-modal.page';
 import { OutgoingPaymentPurchaseOrderModalPage } from '../outgoing-payment-purchase-order-modal/outgoing-payment-purchase-order-modal.page';
 import { OutgoingPaymentInvoiceModalPage } from '../outgoing-payment-invoice-modal/outgoing-payment-invoice-modal.page';
+import { BANK_TransactionService } from '../.services/bank-transaction.service';
+import { BANK_IncomingPaymentService } from '../.services/bank-incoming-payment.service';
 
 @Component({
 	selector: 'app-bank-transaction-detail',
@@ -39,8 +39,8 @@ export class BankTransactionDetailPage extends PageBase {
 	orderPaymentCount = 0;
 	differenceAmount = 0;
 	constructor(
-		public pageProvider: BANK_TransactionProvider,
-		public incomingPaymentProvider: BANK_IncomingPaymentProvider,
+		public pageProvider: BANK_TransactionService,
+		public incomingPaymentProvider: BANK_IncomingPaymentService,
 		public outgoingPaymentProvider: BANK_OutgoingPaymentProvider,
 		public bankAccountProvider: BANK_AccountProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -276,9 +276,8 @@ export class BankTransactionDetailPage extends PageBase {
 				DueDate: this.formGroup.get('TransactionDate').value,
 				IncomingPaymentDetails: incomingPaymentDetails,
 			};
-			this.incomingPaymentProvider.commonService
-				.connect('POST', 'BANK/IncomingPayment/PostIncomingPayment', incomingPayment)
-				.toPromise()
+			this.incomingPaymentProvider
+				.postIncomingPayment(incomingPayment)
 				.then((savedItem: any) => {
 					if (savedItem) {
 						this.formGroup.get('ReconciliationStatus').setValue('RecordFound');
@@ -590,9 +589,8 @@ export class BankTransactionDetailPage extends PageBase {
 
 	FindMatchingCriteria() {
 		let obj = { Ids: [this.formGroup.get('Id').value] };
-		this.commonService
-			.connect('PUT', 'BANK/Transaction/FindMatchingCriteria', obj)
-			.toPromise()
+		this.pageProvider
+			.findMatchingCriteria(obj)
 			.then((res) => {
 				if (res) this.env.showMessage('Saved', 'success');
 				this.submitAttempt = false;

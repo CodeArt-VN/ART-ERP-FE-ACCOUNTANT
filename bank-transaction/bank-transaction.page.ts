@@ -6,7 +6,12 @@ import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap }
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
-import { BANK_AccountProvider, BANK_TransactionProvider, BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
+import {
+	BANK_AccountProvider,
+	BRA_BranchProvider,
+	CRM_ContactProvider,
+} from 'src/app/services/static/services.service';
+import { BANK_TransactionService } from '../.services/bank-transaction.service';
 
 @Component({
 	selector: 'app-bank-transaction',
@@ -26,7 +31,7 @@ export class BankTransactionPage extends PageBase {
 	statusList;
 	isAllRowOpened = true;
 	constructor(
-		public pageProvider: BANK_TransactionProvider,
+		public pageProvider: BANK_TransactionService,
 		public bankProvider: BANK_AccountProvider,
 		public contactProvider: CRM_ContactProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -162,15 +167,7 @@ export class BankTransactionPage extends PageBase {
 	}
 
 	importMBTransactions(fileToUpload: File) {
-		let apiPath = {
-			postImport: {
-				method: 'UPLOAD',
-				url: function () {
-					return 'BANK/Transaction/ImportMBTransaction/';
-				},
-			},
-		};
-		return this.pageProvider.commonService.import(apiPath, fileToUpload);
+		return this.pageProvider.importMBTransaction(fileToUpload);
 	}
 
 	importMBTransaction(event) {
@@ -228,9 +225,8 @@ export class BankTransactionPage extends PageBase {
 				IDBranch: this.formGroup.get('IDBranch').value,
 				IDContact: this.formGroup.get('IDContact').value,
 			};
-			this.bankProvider.commonService
-				.connect('PUT', 'BANK/Transaction/AssignBranchAndContact', obj)
-				.toPromise()
+			this.pageProvider
+				.assignBranchAndContact(obj)
 				.then((res) => {
 					if (res) this.env.showMessage('Saved', 'success');
 					this.submitAttempt = false;
@@ -264,9 +260,8 @@ export class BankTransactionPage extends PageBase {
 	FindMatchingCriteria() {
 		let obj = { Ids: [] };
 		if (this.selectedItems?.length > 0) obj.Ids = this.selectedItems.map((i) => i.Id);
-		this.bankProvider.commonService
-			.connect('PUT', 'BANK/Transaction/FindMatchingCriteria', obj)
-			.toPromise()
+		this.pageProvider
+			.findMatchingCriteria(obj)
 			.then((res) => {
 				if (res) this.env.showMessage('Saved', 'success');
 				this.submitAttempt = false;

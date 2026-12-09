@@ -6,7 +6,6 @@ import { EnvService } from 'src/app/services/core/env.service';
 import {
 	BANK_AccountProvider,
 	BANK_IncomingPaymentDetailProvider,
-	BANK_IncomingPaymentProvider,
 	BRA_BranchProvider,
 	CRM_ContactProvider,
 	HRM_StaffProvider,
@@ -14,6 +13,7 @@ import {
 import { FormBuilder, FormControl, FormArray, Validators } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
+import { BANK_IncomingPaymentService } from '../.services/bank-incoming-payment.service';
 import { IncomingPaymentSaleOrderModalPage } from '../incoming-payment-sale-order-modal/incoming-payment-sale-order-modal.page';
 import { IncomingPaymentInvoiceModalPage } from '../incoming-payment-invoice-modal/incoming-payment-invoice-modal.page';
 
@@ -31,7 +31,7 @@ export class IncomingPaymentDetailPage extends PageBase {
 	SelectedInvoiceList: any;
 	bankAccountList = [];
 	constructor(
-		public pageProvider: BANK_IncomingPaymentProvider,
+		public pageProvider: BANK_IncomingPaymentService,
 		public IncomingPaymentDetailservice: BANK_IncomingPaymentDetailProvider,
 		public bankAccountProvider: BANK_AccountProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -100,9 +100,8 @@ export class IncomingPaymentDetailPage extends PageBase {
 		this.id = typeof this.id == 'string' ? parseInt(this.id) : this.id;
 		this.query.id = this.id;
 		if (this.id) {
-			this.pageProvider.commonService
-				.connect('GET', 'BANK/IncomingPayment/GetAnItemIncomingPayment/', this.query)
-				.toPromise()
+			this.pageProvider
+				.getAnItemIncomingPayment(this.query)
 				.then((ite: any) => {
 					this.item = ite;
 					this.loadedData(event);
@@ -505,9 +504,8 @@ export class IncomingPaymentDetailPage extends PageBase {
 			} else if (this.submitAttempt == false) {
 				this.submitAttempt = true;
 				let submitItem = this.getDirtyValues(form);
-				this.pageProvider.commonService
-					.connect('POST', 'BANK/IncomingPayment/PostIncomingPayment', submitItem)
-					.toPromise()
+				this.pageProvider
+					.postIncomingPayment(submitItem)
 					.then((savedItem: any) => {
 						resolve(savedItem);
 						this.savedChange(savedItem, form);

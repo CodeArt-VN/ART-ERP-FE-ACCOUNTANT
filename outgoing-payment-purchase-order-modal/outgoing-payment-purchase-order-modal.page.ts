@@ -3,10 +3,10 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { PURCHASE_OrderProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderProvider } from 'src/app/services/static/services.service';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
-import { CommonService } from 'src/app/services/core/common.service';
 
 @Component({
 	selector: 'app-outgoing-payment-purchase-order-modal',
@@ -24,8 +24,7 @@ export class OutgoingPaymentPurchaseOrderModalPage extends PageBase {
 	isLockAmount = true;
 	differenceAmount = 0;
 	constructor(
-		public pageProvider: PURCHASE_OrderProvider,
-		public commonService: CommonService,
+		public pageProvider: PURCHASE_OrderService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -66,9 +65,8 @@ export class OutgoingPaymentPurchaseOrderModalPage extends PageBase {
 				});
 			} else {
 				this.query.Skip = this.items.length;
-				this.commonService
-					.connect('GET', 'PURCHASE/Order/GetPurchaseOrdersDebt/', this.query)
-					.toPromise()
+				this.pageProvider
+					.getPurchaseOrdersDebt(this.query)
 					.then((result: any) => {
 						if (result.length == 0) {
 							this.pageConfig.isEndOfData = true;

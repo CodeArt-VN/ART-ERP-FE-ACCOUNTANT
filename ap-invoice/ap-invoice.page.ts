@@ -2,10 +2,13 @@ import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { AC_APInvoiceProvider, BANK_OutgoingPaymentProvider, WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { WMS_ReceiptProvider } from 'src/app/services/static/services.service';
+import { AC_APInvoiceService } from '../.services/ac-ap-invoice.service';
+import { BANK_OutgoingPaymentService } from '../.services/bank-outgoing-payment.service';
+import { WMS_ReceiptService } from '../../WMS/.services/wms-receipt.service';
 import { Location } from '@angular/common';
 import { FormBuilder } from '@angular/forms';
-import { PURCHASE_OrderService } from '../../PURCHASE/purchase-order-service';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { SearchAsyncPopoverPage } from '../../PURCHASE/search-async-popover/search-async-popover.page';
 
 @Component({
@@ -22,8 +25,9 @@ export class APInvoicePage extends PageBase {
 	paymentSubTypeList = [];
 
 	constructor(
-		public pageProvider: AC_APInvoiceProvider,
-		public outgoingPaymentProvider: BANK_OutgoingPaymentProvider,
+		public pageProvider: AC_APInvoiceService,
+		public outgoingPaymentProvider: BANK_OutgoingPaymentService,
+		public receiptService: WMS_ReceiptService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -113,9 +117,8 @@ export class APInvoicePage extends PageBase {
 				DocumentDate: new Date(),
 				OutgoingPaymentDetails: this.selectedItems.map((d) => d.Id),
 			};
-			this.outgoingPaymentProvider.commonService
-				.connect('POST', 'BANK/OutgoingPayment/PostFromSource', obj)
-				.toPromise()
+			this.outgoingPaymentProvider
+				.postFromSource(obj)
 				.then((rs: any) => {
 					this.env.showPrompt('Create outgoing payment successfully!', 'Do you want to navigate to outgoing payment ?').then((d) => {
 						this.nav('Outgoing-Payment/' + rs.Id, 'forward');
@@ -315,11 +318,10 @@ export class APInvoicePage extends PageBase {
 
 	copyFromGoodsReceipt(id) {
 		this.env.showLoading('Please wait for a few moments', this.receiptProvider.getAnItem(id, null)).then((item: any) => {
-			this.receiptProvider.commonService
-				.connect('POST', 'WMS/Receipt/CreateInvoice/', {
+			this.receiptService
+				.createInvoice({
 					Ids: [item.Id],
 				})
-				.toPromise()
 				.then((rs) => {
 					this.env.showMessage('APInvoice created!', 'success');
 

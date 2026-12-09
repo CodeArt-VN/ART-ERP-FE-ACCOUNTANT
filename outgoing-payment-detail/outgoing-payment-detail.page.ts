@@ -3,7 +3,8 @@ import { NavController, ModalController, LoadingController, AlertController, Pop
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BANK_OutgoingPaymentProvider, BRA_BranchProvider, CRM_ContactProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { BANK_OutgoingPaymentService } from '../.services/bank-outgoing-payment.service';
 import { FormBuilder, FormControl, FormArray, Validators } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
@@ -28,7 +29,7 @@ export class OutgoingPaymentDetailPage extends PageBase {
 	itemFromOtherSource = null;
 	previousAmountTracking = 0;
 	constructor(
-		public pageProvider: BANK_OutgoingPaymentProvider,
+		public pageProvider: BANK_OutgoingPaymentService,
 		// public OutgoingPaymentDetailservice: BANK_OutgoingPaymentDetailProvider,
 		public branchProvider: BRA_BranchProvider,
 		public staffProvider: HRM_StaffProvider,
@@ -549,7 +550,7 @@ export class OutgoingPaymentDetailPage extends PageBase {
 			})
 			.then(() => {
 				this.env
-					.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BANK/OutgoingPayment/MarkAsPaid', ids).toPromise())
+					.showLoading('Please wait for a few moments', this.pageProvider.markAsPaid(ids))
 					.then((rs) => {
 						this.env.showMessage('Saved', 'success');
 						this.refresh();

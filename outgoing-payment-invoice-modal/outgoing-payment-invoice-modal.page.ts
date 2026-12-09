@@ -3,10 +3,10 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { AC_APInvoiceProvider, AC_ARInvoiceProvider } from 'src/app/services/static/services.service';
+import { AC_ARInvoiceProvider } from 'src/app/services/static/services.service';
+import { AC_APInvoiceService } from '../.services/ac-ap-invoice.service';
 import { FormBuilder } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
-import { CommonService } from 'src/app/services/core/common.service';
 
 @Component({
 	selector: 'app-outgoing-payment-invoice-modal',
@@ -26,8 +26,7 @@ export class OutgoingPaymentInvoiceModalPage extends PageBase {
 	differenceAmount = 0;
 
 	constructor(
-		public pageProvider: AC_APInvoiceProvider,
-		public commonService: CommonService,
+		public pageProvider: AC_APInvoiceService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -75,9 +74,8 @@ export class OutgoingPaymentInvoiceModalPage extends PageBase {
 				});
 			} else {
 				this.query.Skip = this.items.length;
-				this.commonService
-					.connect('GET', 'AC/APInvoice/GetAPInvoicesDebt/', this.query)
-					.toPromise()
+				this.pageProvider
+					.getAPInvoicesDebt(this.query)
 					.then((result: any) => {
 						if (result.length == 0) {
 							this.pageConfig.isEndOfData = true;

@@ -1,15 +1,17 @@
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, AC_ARInvoiceProvider } from 'src/app/services/static/services.service';
+import {
+	CRM_ContactProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-arinvoice-merge-modal',
@@ -26,7 +28,7 @@ export class ARInvoiceMergeModalPage extends PageBase {
 	newInvoiceDate = new Date();
 
 	constructor(
-		public pageProvider: AC_ARInvoiceProvider,
+		public pageProvider: AC_ARInvoiceService,
 		public contactProvider: CRM_ContactProvider,
 
 		public env: EnvService,
@@ -192,12 +194,7 @@ export class ARInvoiceMergeModalPage extends PageBase {
 
 	mergeARInvoice() {
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('AC/ARInvoice/Merge/');
-			},
-		};
+		
 
 		this.item.IsMergeToEInvoice = this.isMergeToEInvoice;
 		this.item.IsSubmitToEhoadon = this.isSubmitToEhoadon;
@@ -213,9 +210,7 @@ export class ARInvoiceMergeModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), this.item)
-					.toPromise()
+				this.pageProvider.mergeInvoice(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

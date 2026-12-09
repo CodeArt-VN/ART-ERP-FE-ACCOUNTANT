@@ -5,7 +5,6 @@ import { ActivatedRoute, NavigationExtras } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
 	AC_APInvoiceDetailProvider,
-	AC_APInvoiceProvider,
 	BRA_BranchProvider,
 	HRM_StaffProvider,
 	PURCHASE_OrderProvider,
@@ -15,6 +14,8 @@ import {
 import { FormBuilder, Validators, FormControl, FormArray, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
+import { AC_APInvoiceService } from '../.services/ac-ap-invoice.service';
+import { BANK_OutgoingPaymentService } from '../.services/bank-outgoing-payment.service';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 
@@ -34,7 +35,8 @@ export class APInvoiceDetailPage extends PageBase {
 	paymentReasonList;
 	paymentFormGroup: FormGroup;
 	constructor(
-		public pageProvider: AC_APInvoiceProvider,
+		public pageProvider: AC_APInvoiceService,
+		public outgoingPaymentService: BANK_OutgoingPaymentService,
 		public apInvoiceDetailProvider: AC_APInvoiceDetailProvider,
 		public itemProvider: WMS_ItemProvider,
 		public receiptProvider: WMS_ReceiptProvider,
@@ -347,9 +349,8 @@ export class APInvoiceDetailPage extends PageBase {
 		let queryPayment = {
 			Id: this.formGroup.get('Id').value,
 		};
-		this.commonService
-			.connect('GET', 'AC/APInvoice/GetPaymentHistory/', queryPayment)
-			.toPromise()
+		this.pageProvider
+			.getPaymentHistory(queryPayment)
 			.then((result: any) => {
 				this.paymentDetailList = result;
 				this.paymentDetailList.forEach((i) => {
@@ -432,9 +433,8 @@ export class APInvoiceDetailPage extends PageBase {
 	// };
 
 	copyFromSource(query) {
-		this.pageProvider.commonService
-			.connect('GET', 'AC/APInvoice/CopyFromSource', query)
-			.toPromise()
+		this.pageProvider
+			.copyFromSource(query)
 			.then((rs: any) => {
 				this.item = rs;
 				this.env.showMessage('Saving completed!', 'success');
@@ -465,9 +465,8 @@ export class APInvoiceDetailPage extends PageBase {
 							.then((_) => {
 								isCallAPI = true;
 								query.IsOverride = true;
-								this.pageProvider.commonService
-									.connect('GET', 'AC/APInvoice/CopyFromSource', query)
-									.toPromise()
+								this.pageProvider
+									.copyFromSource(query)
 									.then((rs: any) => {
 										this.item = rs;
 										this.env.showMessage('Saving completed!', 'success');
@@ -916,9 +915,8 @@ export class APInvoiceDetailPage extends PageBase {
 				DocumentDate: date,
 				OutgoingPaymentDetails: [this.formGroup.get('Id').value],
 			};
-			this.pageProvider.commonService
-				.connect('POST', 'BANK/OutgoingPayment/PostFromSource', obj)
-				.toPromise()
+			this.outgoingPaymentService
+				.postFromSource(obj)
 				.then((rs: any) => {
 					this.env.showPrompt('Create outgoing payment successfully!', 'Do you want to navigate to outgoing payment ?').then(() => {
 						this.nav('outgoing-payment/' + rs.Id, 'forward');

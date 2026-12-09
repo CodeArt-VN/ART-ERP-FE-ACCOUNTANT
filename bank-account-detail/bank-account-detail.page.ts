@@ -3,7 +3,8 @@ import { NavController, LoadingController, AlertController } from '@ionic/angula
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BANK_AccountProvider, BRA_BranchProvider, FINANCE_GeneralLedgerProvider, LIST_BankProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, FINANCE_GeneralLedgerProvider, LIST_BankProvider } from 'src/app/services/static/services.service';
+import { BANK_AccountService } from '../.services/bank-account.service';
 import { FormBuilder, Validators, FormControl, ValidatorFn, ValidationErrors, AbstractControl } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
@@ -22,11 +23,11 @@ export class BankAccountDetailPage extends PageBase {
 	bankList = [];
 	branchList;
 	constructor(
-		public pageProvider: BANK_AccountProvider,
+		public pageProvider: BANK_AccountService,
 		public branchProvider: BRA_BranchProvider,
 		public list_BankProvider: LIST_BankProvider,
 		public chartOfAccountProvider: FINANCE_GeneralLedgerProvider,
-		public accountProvider: BANK_AccountProvider,
+		public accountProvider: BANK_AccountService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -92,14 +93,14 @@ export class BankAccountDetailPage extends PageBase {
 	}
 	preLoadData(event?: any): void {
 		Promise.all([
-			this.chartOfAccountProvider.commonService
-				.connect('GET', 'FINANCE/GeneralLedger/', {
+			this.chartOfAccountProvider
+				.read({
 					Keyword: '',
 					Take: 5000,
 					AllChildren: true,
 					AllParent: true,
 				})
-				.toPromise(),
+				.then((values: any) => values?.data ?? values),
 			this.branchProvider.read({ Skip: 0, Take: 5000, AllParent: true, Id: this.env.selectedBranchAndChildren }),
 			this.list_BankProvider.read({ Take: 5000 }),
 		]).then((values: any) => {
@@ -162,9 +163,8 @@ export class BankAccountDetailPage extends PageBase {
 				this.formGroup.get('DisbursementDate').value
 			) {
 				let query = { Id: this.formGroup.get('Id').value };
-				this.pageProvider.commonService
-					.connect('GET', 'BANK/Account/GetCollectionSchedule', query)
-					.toPromise()
+				this.pageProvider
+					.getCollectionSchedule(query)
 					.then((rs) => {
 						console.log(rs);
 						this.collectionSchedule = rs;

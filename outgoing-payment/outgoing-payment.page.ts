@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { BANK_OutgoingPaymentProvider, BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { BANK_OutgoingPaymentService } from '../.services/bank-outgoing-payment.service';
 import { Location } from '@angular/common';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
@@ -16,7 +17,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 export class OutgoingPaymentPage extends PageBase {
 	statusList: { Code?: string; Color?: string; Name?: string }[] = [];
 	constructor(
-		public pageProvider: BANK_OutgoingPaymentProvider,
+		public pageProvider: BANK_OutgoingPaymentService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public sysConfigService: SYS_ConfigService,
@@ -85,7 +86,7 @@ export class OutgoingPaymentPage extends PageBase {
 		let ids = this.selectedItems.map((i) => i.Id);
 		this.env.showPrompt({ code: 'Are you sure you want to submit {value} selected item(s)?', value: this.selectedItems.length }).then(() => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BANK/OutgoingPayment/Submit', ids).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.submit(ids))
 				.then((rs) => {
 					this.env.showMessage('Saved', 'success');
 					this.refresh();
@@ -112,7 +113,7 @@ export class OutgoingPaymentPage extends PageBase {
 		let ids = this.selectedItems.map((i) => i.Id);
 		this.env.showPrompt({ code: 'Are you sure you want to approve {value} selected item(s)?', value: this.selectedItems.length }).then(() => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BANK/OutgoingPayment/approve', ids).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.approveOutgoingPayments(ids))
 				.then((rs) => {
 					this.env.showMessage('Saved', 'success');
 					this.refresh();
@@ -140,7 +141,7 @@ export class OutgoingPaymentPage extends PageBase {
 		let ids = this.selectedItems.map((i) => i.Id);
 		this.env.showPrompt({ code: 'Are you sure you want to disapprove {value} selected item(s)?', value: this.selectedItems.length }).then(() => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BANK/OutgoingPayment/disapprove', ids).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.disapproveOutgoingPayments(ids))
 				.then((rs) => {
 					this.env.showMessage('Saved', 'success');
 					this.refresh();
@@ -195,7 +196,7 @@ export class OutgoingPaymentPage extends PageBase {
 		let ids = this.selectedItems.map((i) => i.Id);
 		this.env.showPrompt({ code: 'Are you sure you want to mark as paid {value} selected item(s)?', value: this.selectedItems.length }).then(() => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'BANK/OutgoingPayment/MarkAsPaid', ids).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.markAsPaid(ids))
 				.then((rs) => {
 					this.env.showMessage('Saved', 'success');
 					this.refresh();

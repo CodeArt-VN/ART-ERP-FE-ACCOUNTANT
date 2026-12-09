@@ -2,7 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
 import { ModalController, NavController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, CRM_PartnerTaxInfoProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
 import { FormBuilder, Validators, FormGroup, FormControl, FormArray } from '@angular/forms';
 import { catchError, concat, distinctUntilChanged, of, Subject, switchMap, tap } from 'rxjs';
 
@@ -18,7 +19,7 @@ export class ARContactModalPage extends PageBase {
 	constructor(
 		public pageProvider: CRM_ContactProvider,
 		public staffProvider: HRM_StaffProvider,
-		public taxInfoProvider: CRM_PartnerTaxInfoProvider,
+		public contactService: CRM_ContactService,
 		public env: EnvService,
 		public navCtrl: NavController,
 
@@ -178,9 +179,8 @@ export class ARContactModalPage extends PageBase {
 				IDContact: this.formGroup.get('Id').value,
 				WorkPhone: this.formGroup.get('WorkPhone').value,
 			};
-			this.pageProvider.commonService
-				.connect('GET', 'CRM/Contact/CheckExistWorkPhone', queryChecking)
-				.toPromise()
+			this.contactService
+				.checkExistWorkPhone(queryChecking)
 				.then((result: any) => {
 					if (result) {
 						this.env
@@ -244,11 +244,10 @@ export class ARContactModalPage extends PageBase {
 		//'{"MaSoThue":"0314643146","TenChinhThuc":"CÔNG TY TNHH CÔNG NGHỆ CODE ART","DiaChiGiaoDichChinh":"53/44/21, Bùi Xương Trạch, Phường Long Trường, Thành phố Thủ Đức, Thành phố Hồ Chí Minh, Việt Nam","DiaChiGiaoDichPhu":"","TrangThaiHoatDong":"NNT Đang hoạt động (đã được cấp GCN ĐKT)","SoDienThoai":"","ChuDoanhNghiep":"","LastUpdate":"2022-02-15T00:00:00"}'
 		let value = event.target.value;
 		if (value.length > 9) {
-			this.taxInfoProvider.commonService
-				.connect('GET', 'CRM/Contact/SearchUnitInforByTaxCode', {
+			this.contactService
+				.searchUnitInforByTaxCode({
 					TaxCode: value,
 				})
-				.toPromise()
 				.then((result: any) => {
 					if (result.TenChinhThuc) {
 						form.controls.CompanyName.setValue(result.TenChinhThuc);
