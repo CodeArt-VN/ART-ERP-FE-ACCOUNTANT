@@ -20,27 +20,27 @@
 				<ion-col size="12" size-sm size-xl="8">
 					<div class="c-control">
 						<label class="c-label" for="WorkPhone"
-							>{{'Work phone number' | translate}}
-							<span
-								*ngIf="!formGroup.controls.WorkPhone.valid && !formGroup.controls.WorkPhone.pending && (formGroup.controls.WorkPhone.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Work phone number' | translate}} @if (!formGroup.controls.WorkPhone.valid && !formGroup.controls.WorkPhone.pending &&
+							(formGroup.controls.WorkPhone.dirty || submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 
 						<input class="c-input" formControlName="WorkPhone" type="text" (blur)="checkPhoneNumber()" />
 						<!-- <app-input-control
-             [field]="{id :'WorkPhone' , label:'Work phone number',form:formGroup}" (blur)="checkPhoneNumber()"
-              ></app-input-control> -->
-						<ion-text color="success" *ngIf="formGroup.controls.WorkPhone.valid && formGroup.controls.WorkPhone.dirty"> {{'Valid phone number' | translate}} </ion-text>
-						<ion-text color="danger" *ngIf="!formGroup.controls.WorkPhone.valid"> {{'Invalid phone number or already in use' | translate}} </ion-text>
+              [field]="{id :'WorkPhone' , label:'Work phone number',form:formGroup}" (blur)="checkPhoneNumber()"
+            ></app-input-control> -->
+						@if (formGroup.controls.WorkPhone.valid && formGroup.controls.WorkPhone.dirty) {
+						<ion-text color="success"> {{'Valid phone number' | translate}} </ion-text>
+						} @if (!formGroup.controls.WorkPhone.valid) {
+						<ion-text color="danger"> {{'Invalid phone number or already in use' | translate}} </ion-text>
+						}
 					</div>
 
 					<!-- <div class="c-control">
-                                <label class="c-label" for="Phone1">{{'Phone number' | translate}}</label>
-                                <input class="c-input" id="Phone1" required [(ngModel)]="PhoneCheck" [ngModelOptions]="{standalone: true}" type="tel">
-                            </div> -->
+          <label class="c-label" for="Phone1">{{'Phone number' | translate}}</label>
+          <input class="c-input" id="Phone1" required [(ngModel)]="PhoneCheck" [ngModelOptions]="{standalone: true}" type="tel">
+        </div> -->
 				</ion-col>
 			</ion-row>
 			<ion-row class="hr-group">
@@ -51,17 +51,19 @@
 				</ion-col>
 
 				<ion-col size="12" size-sm size-xl="4">
-					<app-form-control [field]="{id :'Id' ,type:'span-text', label:'Id',form:formGroup}" *ngIf="formGroup.get('Id').value"> </app-form-control>
+					@if (formGroup.get('Id').value) {
+					<app-form-control [field]="{id :'Id' ,type:'span-text', label:'Id',form:formGroup}"> </app-form-control>
+					}
 
 					<app-form-control [field]="{id :'Code' , label:'Customner code',form:formGroup}"> </app-form-control>
 					<app-form-control [field]="{id :'Name' , label:'Customer name',form:formGroup}"> </app-form-control>
 					<app-form-control [field]="{id :'IsCustomer' , label:'Customer', type:'checkbox', form:formGroup}"> </app-form-control>
 					<!-- <div class="c-control">
-                                <label class="c-label" for="OtherPhone">{{'Telephone number (other)' | translate}}
-                                    <span *ngIf="!formGroup.controls.OtherPhone.valid && !formGroup.controls.OtherPhone.pending && (formGroup.controls.OtherPhone.dirty || submitAttempt)" ion-text color="danger">(*)</span>
-                                </label>
-                                <input (change)="saveChange()" class="c-input" formControlName="OtherPhone" type="text">
-                            </div> -->
+        <label class="c-label" for="OtherPhone">{{'Telephone number (other)' | translate}}
+          <span *ngIf="!formGroup.controls.OtherPhone.valid && !formGroup.controls.OtherPhone.pending && (formGroup.controls.OtherPhone.dirty || submitAttempt)" ion-text color="danger">(*)</span>
+        </label>
+        <input (change)="saveChange()" class="c-input" formControlName="OtherPhone" type="text">
+      </div> -->
 					<div class="c-control">
 						<span class="no-warp">
 							<input id="IsPersonal1" type="radio" [value]="true" formControlName="IsPersonal" class="c-checkbox" />
@@ -73,12 +75,9 @@
 							<input id="IsPersonal2" type="radio" [value]="false" formControlName="IsPersonal" class="c-checkbox" />
 							<label class="c-label radio" for="IsPersonal2">
 								<span>{{'Organization' | translate}}</span>
-								<span
-									*ngIf="!formGroup.controls.IsPersonal.valid && !formGroup.controls.IsPersonal.pending && (formGroup.controls.IsPersonal.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								@if (!formGroup.controls.IsPersonal.valid && !formGroup.controls.IsPersonal.pending && (formGroup.controls.IsPersonal.dirty || submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
 						</span>
 					</div>
@@ -95,29 +94,30 @@
 		</ion-grid>
 
 		<!-- Thông tin hóa đơn -->
-		<app-bp-tax-address [bpId]="item.Id" *ngIf="item.Id >0"></app-bp-tax-address>
+		@if (item.Id >0) {
+		<app-bp-tax-address [bpId]="item.Id"></app-bp-tax-address>
+		}
 		<ion-grid fixed>
-			<ion-row class="hr-group" *ngIf="!item.Id">
+			@if (!item.Id) {
+			<ion-row class="hr-group">
 				<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 					<ion-list-header class="ion-no-padding">
 						<ion-label color="primary">{{'Invoice information' | translate}}</ion-label>
 					</ion-list-header>
 				</ion-col>
-				<ng-container *ngFor="let taxInfo of formGroup.get('TaxInfos')['controls']">
-					<ion-col size="12" size-sm="6" size-xl="4">
-						<app-form-control
-							[field]="{id:'TaxCode',label:'Tax code', type:'text', form:taxInfo}"
-							(controlChange)="onChangedTaxCode($event,taxInfo)"
-						></app-form-control>
-						<app-form-control [field]="{id:'CompanyName',label:'Company / organization name', type:'text', form:taxInfo}"></app-form-control>
-						<app-form-control [field]="{id:'Email',label:'Email', type:'text', form:taxInfo}"></app-form-control>
-					</ion-col>
-					<ion-col size="12" size-sm="6" size-xl="4">
-						<app-form-control [field]="{id:'WorkPhone',label:'Work phone number', type:'text', form:taxInfo}"></app-form-control>
-						<app-form-control [field]="{id:'BillingAddress',label:'Invoice address', type:'textarea', form:taxInfo}"></app-form-control>
-					</ion-col>
-				</ng-container>
+				@for (taxInfo of formGroup.get('TaxInfos')['controls']; track taxInfo) {
+				<ion-col size="12" size-sm="6" size-xl="4">
+					<app-form-control [field]="{id:'TaxCode',label:'Tax code', type:'text', form:taxInfo}" (controlChange)="onChangedTaxCode($event,taxInfo)"></app-form-control>
+					<app-form-control [field]="{id:'CompanyName',label:'Company / organization name', type:'text', form:taxInfo}"></app-form-control>
+					<app-form-control [field]="{id:'Email',label:'Email', type:'text', form:taxInfo}"></app-form-control>
+				</ion-col>
+				<ion-col size="12" size-sm="6" size-xl="4">
+					<app-form-control [field]="{id:'WorkPhone',label:'Work phone number', type:'text', form:taxInfo}"></app-form-control>
+					<app-form-control [field]="{id:'BillingAddress',label:'Invoice address', type:'textarea', form:taxInfo}"></app-form-control>
+				</ion-col>
+				}
 			</ion-row>
+			}
 		</ion-grid>
 	</form>
 </ion-content>
@@ -127,8 +127,11 @@
 
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="!item.Id" (click)="saveChange()"> {{'Save and apply' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="this.formGroup.get('Id').value" (click)="Apply(true)"> {{'Apply' | translate}} </ion-button>
+			@if (!item.Id) {
+			<ion-button [strong]="true" (click)="saveChange()"> {{'Save and apply' | translate}} </ion-button>
+			} @if (this.formGroup.get('Id').value) {
+			<ion-button [strong]="true" (click)="Apply(true)"> {{'Apply' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

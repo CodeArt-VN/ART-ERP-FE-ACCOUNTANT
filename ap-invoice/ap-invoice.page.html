@@ -1,25 +1,16 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			*ngIf="selectedItems?.length>0 && ShowRequestOutgoingPayment && pageConfig.canRequestOutgoingPayment"
-			fill="clear"
-			title="Create outgoing payment"
-			(click)="presentPopover($event)"
-		>
+		@if (selectedItems?.length>0 && ShowRequestOutgoingPayment && pageConfig.canRequestOutgoingPayment) {
+		<ion-button fill="clear" title="Create outgoing payment" (click)="presentPopover($event)">
 			<ion-icon slot="start" name="money-check"></ion-icon>
 		</ion-button>
-
-		<ion-button
-			class="clickable"
-			title="{{'Add' | translate}}"
-			(click)="presentAddNewPopover($event)"
-			*ngIf="
-	(pageConfig.canAdd && pageConfig.ShowAddNew && selectedItems.length == 0) "
-		>
+		} @if ( (pageConfig.canAdd && pageConfig.ShowAddNew && selectedItems.length == 0) ) {
+		<ion-button class="clickable" title="{{'Add' | translate}}" (click)="presentAddNewPopover($event)">
 			<!-- && selectedItems?.length  == 1 -->
 			<!-- && selectedItems?.length == 1 -->
 			<ion-icon name="duplicate-outline" color="success" slot="icon-only"></ion-icon>
 		</ion-button>
+		}
 
 		<ion-popover #addNewPopover [isOpen]="isOpenAddNewPopover" (didDismiss)="isOpenAddNewPopover = false">
 			<ng-template>
@@ -57,9 +48,11 @@
 	<ion-refresher [disabled]="!pageConfig.refresher" [disabled]="!pageConfig.refresher" slot="fixed" (ionRefresh)="refresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" vertical="top" horizontal="end" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
 	</ion-fab>
+	}
 	<section class="table responsive padding-number-right">
 		<app-data-table
 			class="box-shadow responsive padding-number-right"
@@ -81,23 +74,29 @@
 			</datatable-column>
 			<datatable-column class="col-code" name="PO" property="IDPurchaseOrder">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.IDPurchaseOrder">
+					@if (i.IDPurchaseOrder) {
+					<span>
 						<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]"> <span class="show-small-inline">PO: </span>{{i.IDPurchaseOrder}} </a>
 					</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-code" name="Receipt" property="IDReceipt">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.IDReceipt">
+					@if (i.IDReceipt) {
+					<span>
 						<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]"> <span class="show-small-inline">Receipt: </span>{{i.IDReceipt}} </a>
 					</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-code" name="Số HĐ" property="InvoiceNo">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.InvoiceNo">
+					@if (i.InvoiceNo) {
+					<span>
 						<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]"> <span class="show-small-inline">Invoice: </span>{{i.InvoiceNo}} </a>
 					</span>
+					}
 				</ng-template>
 			</datatable-column>
 
@@ -106,11 +105,13 @@
 			</datatable-column>
 			<datatable-column class="col-code" name="Payment status" property="PaymentStatus">
 				<ng-template let-i="row" datatable-cell-template>
-					<span class="bar-holder" *ngIf="i.PaymentStatus">
-						<ng-container *ngFor="let s of paymentStatusList">
-							<ion-text *ngIf="s.Code==i.PaymentStatus" class="bar-title" [color]="s.Color">{{s.Name}}</ion-text>
-						</ng-container>
+					@if (i.PaymentStatus) {
+					<span class="bar-holder">
+						@for (s of paymentStatusList; track s) { @if (s.Code==i.PaymentStatus) {
+						<ion-text class="bar-title" [color]="s.Color">{{s.Name}}</ion-text>
+						} }
 					</span>
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-name flex-break" filterControlType="text" name="Bên bán" property="SellerName">
@@ -123,7 +124,9 @@
 
 			<datatable-column class="col-status" name="Status" property="Status" filterControlType="ng-select" [filterDataSource]="statusList">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name | translate}} </ion-badge>
+					<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)">
+						{{$safeNavigationMigration(i._Status?.Name) | translate}}
+					</ion-badge>
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

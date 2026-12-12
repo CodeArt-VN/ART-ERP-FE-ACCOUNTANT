@@ -3,7 +3,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<ion-row>
 				<ion-col size="12" size-sm>
@@ -13,7 +14,8 @@
 		</ion-grid>
 		<div id="ng-select" style="position: absolute; z-index: 30005"></div>
 		<div class="row-full shadow full-screen" style="max-width: 1440px; margin: auto; width: 100%; position: relative; z-index: 0">
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<ion-row class="hr-group">
@@ -44,17 +46,21 @@
 									>
 										<ng-template ng-label-tmp let-i="item"> {{i.Name}} </ng-template>
 										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-											<div *ngIf="i">
+											@if (i) {
+											<div>
 												<div>
 													<span [ngOptionHighlight]="search">{{i.Name}}</span>
-													<span *ngIf="i.WorkPhone">
+													@if (i.WorkPhone) {
+													<span>
 														|
 														<small>
 															<b [ngOptionHighlight]="search">{{i.WorkPhone}}</b>
 														</small></span
 													>
+													}
 												</div>
 											</div>
+											}
 										</ng-template>
 									</ng-select>
 								</div>
@@ -66,23 +72,19 @@
 									<ion-label color="primary">{{'General information' | translate}}</ion-label>
 								</ion-list-header>
 							</ion-col>
-
 							<ion-col size="12" size-sm size-xl="4">
 								<app-form-control
 									[field]="{id:'PaymentReason', label: 'Payment reason', type : 'ng-select',bindValue:'Code',bindLabel:'Name',dataSource:paymentReasonList, form : formGroup , appendTo:'#ng-select' }"
 									(change)="saveChange()"
 								>
 								</app-form-control>
-
 								<app-form-control
 									[field]="{id:'Type', label: 'Type', type : 'ng-select', dataSource: typeDataSource, bindValue:'Code', bindLabel:'Name', form : formGroup, appendTo:'#ng-select' }"
 									(change)="changeType($event)"
 								>
 								</app-form-control>
-
 								<!-- *ngIf="formGroup.controls.Type.value != 'Cash'" -->
 								<app-form-control [field]="{id:'SubType', label: 'Sub type', type : 'text', form : formGroup }" (change)="saveChange()"> </app-form-control>
-
 								<app-form-control
 									[field]="{id:'Status', type : 'ng-select-status', form : formGroup,  dataSource: statusList,  bindValue: 'Code' , appendTo:'#ng-select' }"
 									(change)="saveChange()"
@@ -94,7 +96,8 @@
 									(change)="saveChange()"
 								>
 								</app-form-control>
-								<div class="c-control" *ngIf="item.IDTransaction">
+								@if (item.IDTransaction) {
+								<div class="c-control">
 									<label class="c-label"> {{'Transaction' | translate }} </label>
 									<div class="col-name">
 										<div class="c-input">
@@ -104,14 +107,15 @@
 										</div>
 									</div>
 								</div>
+								}
 							</ion-col>
 							<ion-col size="12" size-sm size-xl="4">
 								<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : formGroup }" (change)="saveChange()">
-									<small label *ngIf="item?.Id">Id: {{item.Id}}</small>
+									@if (item?.Id) {
+									<small label>Id: {{item.Id}}</small>
+									}
 								</app-form-control>
-
 								<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }"> </app-form-control>
-
 								<app-form-control [field]="{id:'DocumentDate', label: 'Document date', type : 'datetime-local', form : formGroup }" (change)="saveChange()">
 								</app-form-control>
 								<app-form-control [field]="{id:'PostingDate', label: 'Posting date', type : 'datetime-local', form : formGroup }" (change)="saveChange()">
@@ -125,7 +129,6 @@
 								></app-form-control>
 							</ion-col>
 						</ion-row>
-
 						<!-- Sale order list -->
 						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
@@ -146,38 +149,39 @@
 										</header>
 									</section>
 									<section class="table table-scroll">
-										<ng-container *ngFor="let c of formGroup.get('IncomingPaymentDetails')['controls'] ;let j = index">
-											<div *ngIf="c.get('IDSaleOrder').value > 0" class="row" [ngClass]="{odd: j % 2 != 0}">
-												<div class="col-id cell">{{j+1}}</div>
-												<div class="col-id cell">
-													<a [routerLink]="['/sale-order/'+ c.get('IDSaleOrder').value]" [title]="c.get('IDSaleOrder').value"
-														>{{c.get('IDSaleOrder').value}}</a
-													>
-												</div>
-												<div class="col-name cell">
-													<div>
-														<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
-														<span [title]="c.get('Name')?.value"> {{c.get('Name').value}}</span>
-													</div>
-												</div>
-												<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
-												<div class="col-remark cell">{{c.get('Remark').value}}</div>
-												<div class="col-del cell" (click)="removeItem(j)">
-													<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+										@for (c of formGroup.get('IncomingPaymentDetails')['controls'] ; track c; let j = $index) { @if (c.get('IDSaleOrder').value > 0) {
+										<div class="row" [ngClass]="{odd: j % 2 != 0}">
+											<div class="col-id cell">{{j+1}}</div>
+											<div class="col-id cell">
+												<a [routerLink]="['/sale-order/'+ c.get('IDSaleOrder').value]" [title]="c.get('IDSaleOrder').value"
+													>{{c.get('IDSaleOrder').value}}</a
+												>
+											</div>
+											<div class="col-name cell">
+												<div>
+													<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
+													<span [title]="$safeNavigationMigration(c.get('Name')?.value)"> {{c.get('Name').value}}</span>
 												</div>
 											</div>
-										</ng-container>
+											<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
+											<div class="col-remark cell">{{c.get('Remark').value}}</div>
+											<div class="col-del cell" (click)="removeItem(j)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+										</div>
+										} }
 									</section>
 								</div>
-								<div class="c-control" *ngIf="formGroup.controls.IDCustomer.value">
+								@if (formGroup.controls.IDCustomer.value) {
+								<div class="c-control">
 									<ion-button (click)="showOrderModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										{{ 'Add sale order' | translate }}
 									</ion-button>
 								</div>
+								}
 							</ion-col>
 						</ion-row>
-
 						<!--Invoice -->
 						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
@@ -198,38 +202,40 @@
 										</header>
 									</section>
 									<section class="table table-scroll">
-										<ng-container *ngFor="let c of formGroup.get('IncomingPaymentDetails')['controls'] ;let k = index">
-											<div *ngIf="c.get('IDInvoice').value > 0" class="row" [ngClass]="{odd: k % 2 != 0}">
-												<div class="col-id cell">{{k+1}}</div>
-												<div class="col-id cell">
-													<a [routerLink]="['/arinvoice/'+ c.get('IDInvoice').value]" [title]="c.get('IDInvoice').value">{{c.get('IDInvoice').value}}</a>
-												</div>
-												<div class="col-name cell">
-													<div>
-														<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
-														<span [title]="c.get('Name')?.value"> {{c.get('Name').value}}</span>
-													</div>
-												</div>
-												<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
-												<div class="col-remark cell">{{c.get('Remark').value}}</div>
-												<div class="col-del cell" (click)="removeItem(k)">
-													<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+										@for (c of formGroup.get('IncomingPaymentDetails')['controls'] ; track c; let k = $index) { @if (c.get('IDInvoice').value > 0) {
+										<div class="row" [ngClass]="{odd: k % 2 != 0}">
+											<div class="col-id cell">{{k+1}}</div>
+											<div class="col-id cell">
+												<a [routerLink]="['/arinvoice/'+ c.get('IDInvoice').value]" [title]="c.get('IDInvoice').value">{{c.get('IDInvoice').value}}</a>
+											</div>
+											<div class="col-name cell">
+												<div>
+													<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
+													<span [title]="$safeNavigationMigration(c.get('Name')?.value)"> {{c.get('Name').value}}</span>
 												</div>
 											</div>
-										</ng-container>
+											<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
+											<div class="col-remark cell">{{c.get('Remark').value}}</div>
+											<div class="col-del cell" (click)="removeItem(k)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+										</div>
+										} }
 									</section>
 								</div>
-								<div class="c-control" *ngIf="formGroup.controls.IDCustomer.value">
+								@if (formGroup.controls.IDCustomer.value) {
+								<div class="c-control">
 									<ion-button (click)="showInvoiceModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										{{ 'Add invoice' | translate }}
 									</ion-button>
 								</div>
+								}
 							</ion-col>
 						</ion-row>
-
 						<!-- Other information -->
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -248,11 +254,15 @@
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
-			<div *ngIf="segmentView == 's2'"></div>
+			} @if (segmentView == 's2') {
+			<div></div>
+			}
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

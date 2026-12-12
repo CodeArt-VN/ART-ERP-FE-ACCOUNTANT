@@ -21,13 +21,10 @@
 
 					<div class="c-control">
 						<label class="c-label" for="IDBranch"
-							>{{'Branch' | translate}}
-							<span
-								*ngIf="!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending && (formGroup.controls.IDBranch.dirty || submitAttempt)"
-								ion-text
-								color="danger"
-								>(*)</span
-							>
+							>{{'Branch' | translate}} @if (!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending && (formGroup.controls.IDBranch.dirty ||
+							submitAttempt)) {
+							<span ion-text color="danger">(*)</span>
+							}
 						</label>
 						<ng-select
 							class="c-input"
@@ -40,9 +37,15 @@
 							placeholder="{{'Search...' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
-									<div><span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span> <span [ngOptionHighlight]="search">{{i.Name}}</span></div>
+								@if (i) {
+								<div>
+									<div>
+										@for (l of i.levels; track l) {
+										<span>&nbsp;&nbsp;&nbsp;</span>
+										} <span [ngOptionHighlight]="search">{{i.Name}}</span>
+									</div>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
@@ -63,12 +66,17 @@
 <ion-footer collapse="fade">
 	<ion-toolbar>
 		<div slot="start">
-			<ion-button fill="outline" *ngIf="item.Id && pageConfig.canDelete" (click)="delete()" color="danger"> {{'Delete' | translate}} </ion-button>
+			@if (item.Id && pageConfig.canDelete) {
+			<ion-button fill="outline" (click)="delete()" color="danger"> {{'Delete' | translate}} </ion-button>
+			}
 		</div>
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Id==0" (click)="saveChange()"> {{'Add' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="item.Id!=0" (click)="saveChange()" [disabled]="!formGroup.dirty"> {{'Save' | translate}} </ion-button>
+			@if (item.Id==0) {
+			<ion-button [strong]="true" (click)="saveChange()"> {{'Add' | translate}} </ion-button>
+			} @if (item.Id!=0) {
+			<ion-button [strong]="true" (click)="saveChange()" [disabled]="!formGroup.dirty"> {{'Save' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

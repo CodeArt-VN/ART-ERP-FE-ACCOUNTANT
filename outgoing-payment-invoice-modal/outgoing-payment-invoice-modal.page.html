@@ -5,7 +5,8 @@
 		</ion-buttons>
 
 		<ion-buttons slot="primary">
-			<div class="total" *ngIf="differenceAmount !=0">
+			@if (differenceAmount !=0) {
+			<div class="total">
 				<span>{{'Difference: ' | translate}}</span>
 				<input
 					mask="separator.2"
@@ -20,10 +21,11 @@
 					[disabled]="true"
 				/>
 			</div>
+			}
 			<div class="total">
 				<span>{{'Total: ' | translate}}</span>
+				@if (!canEditAmount) {
 				<input
-					*ngIf="!canEditAmount"
 					mask="separator.2"
 					thousandSeparator=","
 					[allowNegativeNumbers]="true"
@@ -35,8 +37,8 @@
 					type="text"
 					[disabled]="true"
 				/>
+				} @if (canEditAmount) {
 				<input
-					*ngIf="canEditAmount"
 					mask="separator.2"
 					thousandSeparator=","
 					[allowNegativeNumbers]="true"
@@ -49,8 +51,11 @@
 					type="text"
 					[disabled]="isLockAmount"
 				/>
-				<ion-icon class="clickable" name="lock-closed-outline" (click)="isLockAmount = false" *ngIf="isLockAmount && canEdit && canEditAmount"></ion-icon>
-				<ion-icon class="clickable" name="lock-open-outline" (click)="isLockAmount = true" *ngIf="!isLockAmount &&  canEdit && canEditAmount"></ion-icon>
+				} @if (isLockAmount && canEdit && canEditAmount) {
+				<ion-icon class="clickable" name="lock-closed-outline" (click)="isLockAmount = false"></ion-icon>
+				} @if (!isLockAmount && canEdit && canEditAmount) {
+				<ion-icon class="clickable" name="lock-open-outline" (click)="isLockAmount = true"></ion-icon>
+				}
 			</div>
 			<span class="split ion-hide-sm-down">|</span>
 
@@ -63,8 +68,8 @@
 			</ion-button>
 
 			<!-- <ion-button title="{{'Help' | translate}}" (click)="help()">
-        <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
-      </ion-button> -->
+      <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+    </ion-button> -->
 
 			<ion-button title="{{'Close' | translate}}" color="secondary" (click)="closeModal()">
 				<ion-icon slot="icon-only" name="close"></ion-icon>
@@ -74,33 +79,45 @@
 	<section class="table">
 		<header class="bold">
 			<div class="col-checkbox cell">
-				<input *ngIf="!isLockAmount" (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
+				@if (!isLockAmount) {
+				<input (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
+				}
 			</div>
 			<div class="col-id cell" (click)="sortToggle('Id')">
-				#{{'AP invoice' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Id" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Id" name="search" color="primary"></ion-icon>
+				#{{'AP invoice' | translate}} @if (sort.Id) {
+				<ion-icon class="min-btn" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Id) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 
 			<div class="col-code cell" (click)="sortToggle('InvoiceDate')">
-				{{'Daily order' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.InvoiceDate" [name]="sort.InvoiceDate == 'InvoiceDate'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.InvoiceDate" name="search" color="primary"></ion-icon>
+				{{'Daily order' | translate}} @if (sort.InvoiceDate) {
+				<ion-icon class="min-btn" [name]="sort.InvoiceDate == 'InvoiceDate'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.InvoiceDate) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-number cell money">
-				{{'Paid amount' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.PaidAmount" [name]="sort.PaidAmount == 'PaidAmount'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.PaidAmount" name="search" color="primary"></ion-icon>
+				{{'Paid amount' | translate}} @if (sort.PaidAmount) {
+				<ion-icon class="min-btn" [name]="sort.PaidAmount == 'PaidAmount'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.PaidAmount) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-number cell money" (click)="sortToggle('Debt')">
-				{{'Debt' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Debt" [name]="sort.Debt == 'Debt'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.ProductWeight" name="search" color="primary"></ion-icon>
+				{{'Debt' | translate}} @if (sort.Debt) {
+				<ion-icon class="min-btn" [name]="sort.Debt == 'Debt'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.ProductWeight) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell" (click)="sortToggle('Code')">
-				{{'Code' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Code" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Code" name="search" color="primary"></ion-icon>
+				{{'Code' | translate}} @if (sort.Code) {
+				<ion-icon class="min-btn" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Code) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 		</header>
 
@@ -111,7 +128,9 @@
 				</div>
 				<div class="col-id cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Id" class="c-input" [ngClass]="{active: query.Id}" type="text" />
-					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" *ngIf="query.Id" name="close-circle-outline"></ion-icon>
+					@if (query.Id) {
+					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -122,13 +141,17 @@
 						[ngClass]="{active: query.InvoiceDate}"
 						type="date"
 					/>
-					<ion-icon class="min-btn" (click)="query.InvoiceDate=''; refresh()" *ngIf="query.InvoiceDate" name="close-circle-outline"></ion-icon>
+					@if (query.InvoiceDate) {
+					<ion-icon class="min-btn" (click)="query.InvoiceDate=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 
 				<div class="col-code cell"></div>
 				<div class="col-code cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Code" class="c-input" [ngClass]="{active: query.Code}" type="text" />
-					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" *ngIf="query.Code" name="close-circle-outline"></ion-icon>
+					@if (query.Code) {
+					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<button mat-raised-button type="submit" style="display: none">Search</button>
 			</header>
@@ -137,16 +160,17 @@
 </ion-header>
 <ion-content appScrollbarTheme class="header-table" [fullscreen]="true">
 	<section class="table">
-		<div class="row" [ngClass]="{selected: i.checked}" *ngFor="let i of items">
+		@for (i of items; track i) {
+		<div class="row" [ngClass]="{selected: i.checked}">
 			<div class="col-checkbox cell">
 				<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" [disabled]="!canEdit || i.isDisabled" />
 			</div>
 			<div class="col-id cell">{{i.Id}}</div>
 			<div class="col-code cell" (click)="query.InvoiceDate=i.Query; pageConfig.isShowSearch=true; refresh()">
-				{{i.InvoiceDateText}}
-				<small *ngIf="i.InvoiceTimeText ">{{i.InvoiceDateTimeText}}</small>
+				{{i.InvoiceDateText}} @if (i.InvoiceTimeText ) {
+				<small>{{i.InvoiceDateTimeText}}</small>
+				}
 			</div>
-
 			<div class="col-number cell money">
 				<input
 					[(ngModel)]="i.PaidAmount"
@@ -161,5 +185,6 @@
 			<div class="col-number cell money">{{i.Debt}}</div>
 			<div class="col-code cell">{{i.Code}}</div>
 		</div>
+		}
 	</section>
 </ion-content>

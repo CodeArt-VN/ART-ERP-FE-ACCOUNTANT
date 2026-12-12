@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { SYS_ExchangeRateProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { ExchangeRateDetailPage } from '../exchange-rate-detail/exchange-rate-de
 	selector: 'app-exchange-rate',
 	templateUrl: 'exchange-rate.page.html',
 	styleUrls: ['exchange-rate.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ExchangeRatePage extends PageBase {

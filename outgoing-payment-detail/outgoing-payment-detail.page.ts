@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -15,6 +15,7 @@ import { OutgoingPaymentInvoiceModalPage } from '../outgoing-payment-invoice-mod
 	selector: 'app-outgoing-payment-detail',
 	templateUrl: './outgoing-payment-detail.page.html',
 	styleUrls: ['./outgoing-payment-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OutgoingPaymentDetailPage extends PageBase {
@@ -416,7 +417,7 @@ export class OutgoingPaymentDetailPage extends PageBase {
 		}
 	}
 
-	_contactDataSource =this.buildSelectDataSource((term) => {
+	_contactDataSource = this.buildSelectDataSource((term) => {
 		return this.contactProvider.search({
 			SkipMCP: term ? false : true,
 			SortBy: ['Id_desc'],
@@ -426,7 +427,7 @@ export class OutgoingPaymentDetailPage extends PageBase {
 			SkipAddress: true,
 		});
 	});
-	
+
 	// {
 	// 	searchProvider: this.contactProvider,
 	// 	loading: false,
@@ -464,8 +465,7 @@ export class OutgoingPaymentDetailPage extends PageBase {
 	_staffDataSource = this.buildSelectDataSource((term) => {
 		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
-	
-	
+
 	// {
 	// 	searchProvider: this.staffProvider,
 	// 	loading: false,

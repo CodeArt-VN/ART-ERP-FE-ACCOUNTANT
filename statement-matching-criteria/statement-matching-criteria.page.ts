@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { StatementMatchingCriteriaDetailPage } from '../statement-matching-criteria-detail/statement-matching-criteria-detail.page';
@@ -9,6 +9,7 @@ import { BANK_StatementMatchingCriteriaProvider } from 'src/app/services/static/
 	selector: 'app-statement-matching-criteria',
 	templateUrl: 'statement-matching-criteria.page.html',
 	styleUrls: ['statement-matching-criteria.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class StatementMatchingCriteriaPage extends PageBase {

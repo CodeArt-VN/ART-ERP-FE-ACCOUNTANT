@@ -1,13 +1,10 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
-import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-	WMS_ItemProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormGroup, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EInvoiceService } from 'src/app/services/custom/einvoice.service';
@@ -22,6 +19,7 @@ import { ARContactModalPage } from './components/ar-contact-modal/ar-contact-mod
 	selector: 'app-ar-invoice-detail',
 	templateUrl: './ar-invoice-detail.page.html',
 	styleUrls: ['./ar-invoice-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ARInvoiceDetailPage extends PageBase {
@@ -152,7 +150,7 @@ export class ARInvoiceDetailPage extends PageBase {
 			Id: -1,
 			TaxCode: '',
 			CompanyName: '',
-			_label: 'Walk-in customer', 
+			_label: 'Walk-in customer',
 			Email: '',
 			BillingAddress: '',
 			WorkPhone: '',
@@ -661,7 +659,6 @@ export class ARInvoiceDetailPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
@@ -669,7 +666,8 @@ export class ARInvoiceDetailPage extends PageBase {
 								let postDTO = { Ids: [] };
 								postDTO.Ids = [this.formGroup.get('Id').value];
 
-								this.pageProvider.approveInvoices(postDTO)
+								this.pageProvider
+									.approveInvoices(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

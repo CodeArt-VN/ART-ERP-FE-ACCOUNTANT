@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { BANK_StatementMatchingCriteriaProvider, BRA_BranchProvider } from 'src/
 	selector: 'app-statement-matching-criteria-detail',
 	templateUrl: './statement-matching-criteria-detail.page.html',
 	styleUrls: ['./statement-matching-criteria-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class StatementMatchingCriteriaDetailPage extends PageBase {

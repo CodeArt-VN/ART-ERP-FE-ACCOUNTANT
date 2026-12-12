@@ -12,19 +12,22 @@
 <ion-content appScrollbarTheme class="ion-padding" [fullscreen]="true">
 	<div id="arinvoice-page" style="position: absolute"></div>
 
-	<div class="main-view" *ngIf="segmentView == 's1'">
+	@if (segmentView == 's1') {
+	<div class="main-view">
 		<ion-grid fixed style="max-width: 500px">
-			<ion-row style="border: none" *ngFor="let o of item.SplitedARInvoices; let idx = index;">
+			@for (o of item.SplitedARInvoices; track o; let idx = $index) {
+			<ion-row style="border: none">
 				<ion-col size="11">
-					<div class="c-control" *ngIf="idx == 2">
+					@if (idx == 2) {
+					<div class="c-control">
 						<label class="c-label" for="ClaimType">
 							<input (click)="changeClaimType($event)" class="c-checkbox" type="checkbox" id="ClaimType" />
 							{{'A/R invoice for cash instead of promotion goods of Vendors' | translate}}
 						</label>
 					</div>
-					<div class="c-control" *ngIf="o.visible">
+					} @if (o.visible) {
+					<div class="c-control">
 						<label class="c-label" for="IDBusinessPartner"> {{o.Title}} </label>
-
 						<ng-select
 							[(ngModel)]="o.IDBusinessPartner"
 							appendTo="#arinvoice-page"
@@ -41,25 +44,34 @@
 							placeholder="{{'Search for name, code or phone number' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Name}}</span>
-										<span *ngIf="i.WorkPhone">
+										@if (i.WorkPhone) {
+										<span>
 											|
 											<small> <b>{{i.WorkPhone}}</b></small></span
 										>
+										}
 									</div>
 									<small
-										>#<b><span class="important">{{i.Id}}</span></b> <span *ngIf="i.AddressLine1"> | {{i.AddressLine1}}</span></small
+										>#<b><span class="important">{{i.Id}}</span></b> @if (i.AddressLine1) {
+										<span> | {{i.AddressLine1}}</span>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
+					}
 				</ion-col>
 			</ion-row>
+			}
 		</ion-grid>
 	</div>
+	}
 </ion-content>
 <ion-footer collapse="fade">
 	<ion-toolbar>

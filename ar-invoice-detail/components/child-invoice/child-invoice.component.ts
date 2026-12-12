@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { AC_ARInvoiceProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-child-invoice',
 	templateUrl: 'child-invoice.component.html',
 	styleUrls: ['child-invoice.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ChildInvoiceComponent extends PageBase {
@@ -43,13 +44,11 @@ export class ChildInvoiceComponent extends PageBase {
 	}
 
 	loadData(event?: any): void {
-		Promise.all([
-			this.sysConfigService.getConfig(this.env.selectedBranch, ['ARIsShowSOCode', 'ARIsShowBillNo','ARIsShowBranch'])
-		]).then((values: any) => {
-			if(values[0]){
+		Promise.all([this.sysConfigService.getConfig(this.env.selectedBranch, ['ARIsShowSOCode', 'ARIsShowBillNo', 'ARIsShowBranch'])]).then((values: any) => {
+			if (values[0]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[0]
+					...values[0],
 				};
 			}
 		});

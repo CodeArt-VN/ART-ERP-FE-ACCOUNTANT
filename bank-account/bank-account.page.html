@@ -28,23 +28,25 @@
 					<span (click)="toggleRowAll()">{{ "Name" | translate}}</span>
 				</ng-template>
 				<ng-template let-i="row" datatable-cell-template>
-					<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
-					<ion-icon
-						(click)="toggleRow(items, i, true);"
-						class="min-btn clickable"
-						[name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-						*ngIf="i.HasChild"
-					></ion-icon>
-					<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+					@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+					<span class="spacing"></span>
+					} } @if (i.HasChild) {
+					<ion-icon (click)="toggleRow(items, i, true);" class="min-btn clickable" [name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"></ion-icon>
+					} @if (!i.HasChild) {
+					<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+					}
 
 					<a class="clickable" [ngClass]="i.HasChild? ('bold ') : ('')" [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]">
-						<ion-text color="dark" *ngIf="!i.IDParent">{{i.Name}}</ion-text>
-						<ion-text color="dark" *ngIf="i.IDParent">{{i.Code}}</ion-text>
+						@if (!i.IDParent) {
+						<ion-text color="dark">{{i.Name}}</ion-text>
+						} @if (i.IDParent) {
+						<ion-text color="dark">{{i.Code}}</ion-text>
+						}
 					</a>
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-date" format="yyyy-MM-dd" name="Checked date" property="LastCheckedDate" filterControlType="date"></datatable-column>
-			
+
 			<datatable-column class="col-number bold" format="1.0-0" name="Total" property="WorkingBalance"></datatable-column>
 		</app-data-table>
 	</div>

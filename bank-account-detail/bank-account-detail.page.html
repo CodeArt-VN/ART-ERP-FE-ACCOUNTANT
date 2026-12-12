@@ -4,7 +4,8 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-	<div class="main-view safe-max-width" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view safe-max-width">
 		<div class="row-full shadow full-screen">
 			<ion-grid fixed>
 				<form [formGroup]="formGroup">
@@ -19,7 +20,6 @@
 							<app-form-control [field]="{id:'Id', label: 'Id', type : 'number', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control [field]="{id:'Code', label: 'Code', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-
 							<div class="c-control">
 								<label class="c-label" for="IDBank">{{'Bank' | translate}}</label>
 								<ng-select
@@ -36,42 +36,48 @@
 									appendTo="#ng-select-holder"
 								>
 									<ng-template ng-label-tmp let-i="item">
-										<div *ngIf="i" class="col-avatar-container">
+										@if (i) {
+										<div class="col-avatar-container">
 											<ion-avatar class="col-avatar"><ion-img #img [src]="i.Logo" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
-											<span *ngIf="i.Code" class="bold">{{ i.Code }} </span>
-											<div *ngIf="i.Code">&nbsp;-&nbsp;</div>
+											@if (i.Code) {
+											<span class="bold">{{ i.Code }} </span>
+											} @if (i.Code) {
+											<div>&nbsp;-&nbsp;</div>
+											}
 											<span>{{ i.Name }}</span><br />
 										</div>
+										}
 									</ng-template>
-
 									<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-										<div *ngIf="i">
+										@if (i) {
+										<div>
 											<ion-avatar><ion-img #img [src]="i.Logo" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img></ion-avatar>
 											<span [ngOptionHighlight]="search">{{ i.Name }}</span><br />
 											<small
 												>#<b><span class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b>
 											</small>
 										</div>
+										}
 									</ng-template>
 								</ng-select>
 							</div>
 							<app-form-control [field]="{id:'Type', label: 'Type', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control [field]="{id:'Currency', label: 'Currency', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
-							
+							@if (formGroup.get('IDParent').value) {
 							<app-form-control
-								*ngIf="formGroup.get('IDParent').value"
 								[field]="{id:'IsLoanAccount', label: 'Loan account', type : 'checkbox', form : formGroup }"
 								(change)="isLoanAccountChange()"
 							></app-form-control>
+							}
 						</ion-col>
 						<ion-col size="12" size-sm size-xl="4">
+							@if (pageConfig.canChangeBranch) {
 							<app-form-control
-								*ngIf="pageConfig.canChangeBranch"
 								[field]="{id: 'IDBranch', label: 'Branch', type: 'ng-select-branch',dataSource:branchList, form: formGroup,bindLabel:'Name',bindValue:'Id',clearable:true}"
 								(controlChange)="saveChange()"
 							>
 							</app-form-control>
-
+							}
 							<app-form-control [field]="{id:'Product', label: 'Product', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control [field]="{id:'SWIFT', label: 'SWIFT', type : 'text', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control [field]="{id:'NextCheckNo', label: 'NextCheckNo', type : 'number', form : formGroup }" (change)="saveChange()"></app-form-control>
@@ -83,12 +89,11 @@
 								[field]="{id:'LastCheckedDate', label: 'Last checked date', type : 'datetime-local', placeholder: 'yyyy-MM-dd', form : formGroup }"
 								(change)="saveChange()"
 							></app-form-control>
-							
 						</ion-col>
 					</ion-row>
-
 					<!-- Account information -->
-					<ion-row class="hr-group" *ngIf="formGroup.get('IsLoanAccount').value">
+					@if (formGroup.get('IsLoanAccount').value) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 							<ion-list-header class="ion-no-padding">
 								<ion-label color="primary">{{'Loan information' | translate}}</ion-label>
@@ -121,16 +126,19 @@
 								>
 									<ng-template ng-label-tmp let-i="item">
 										{{ i.Name | translate }} | {{i.Code}}
-
 										<!-- {{ i.Name | translate }}<small color="primary"><ion-text>{{ i.Code }}</ion-text></small>  -->
 									</ng-template>
 									<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-										<div *ngIf="i">
+										@if (i) {
+										<div>
 											<div>
-												<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+												@for (l of i.levels; track l) {
+												<span>&nbsp;&nbsp;&nbsp;</span>
+												}
 												<ion-text [ngOptionHighlight]="search">{{ i.Code }} - {{i.Name }} </ion-text>
 											</div>
 										</div>
+										}
 									</ng-template>
 								</ng-select>
 							</div>
@@ -144,7 +152,6 @@
 								[field]="{id:'PrincipalPaid', label: 'Principal paid', type : 'number', form : formGroup }"
 								(change)="saveChange()"
 							></app-form-control>
-
 							<app-form-control
 								[field]="{id:'DisbursementDate', label: 'Disbursement date', type : 'datetime-local', placeholder: 'yyyy-MM-dd', form : formGroup }"
 								(change)="saveChange()"
@@ -153,7 +160,6 @@
 								[field]="{id:'EndDate', label: 'End date', type : 'datetime-local', placeholder: 'yyyy-MM-dd', form : formGroup }"
 								(change)="saveChange()"
 							></app-form-control>
-
 							<app-form-control [field]="{id:'IsInDue', label: 'In due', type : 'checkbox', form : formGroup }" (change)="saveChange()"></app-form-control>
 							<app-form-control
 								[field]="{id:'IsStepdownInterestRateScheme', label: 'Step down interest rate scheme', type : 'checkbox', form : formGroup }"
@@ -165,7 +171,7 @@
 							></app-form-control>
 						</ion-col>
 					</ion-row>
-
+					}
 					<!-- BankAccount list -->
 					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
@@ -199,25 +205,30 @@
 											>
 												<ng-template ng-label-tmp let-i="item">
 													<ion-text>
-														<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
-															><b>{{i.Code}} -</b></ion-text
-														>
-														{{i.Name ?? 'Search account' | translate }}</ion-text
+														@if (i.Code) {
+														<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "><b>{{i.Code}} -</b></ion-text>
+														} {{i.Name ?? 'Search account' | translate }}</ion-text
 													>
 												</ng-template>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
-															<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+															@for (l of i.levels; track l) {
+															<span>&nbsp;&nbsp;&nbsp;</span>
+															}
 															<span [ngOptionHighlight]="search">
-																<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
+																@if (i.Code) {
+																<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
 																	><b>{{i.Code}}</b></ion-text
 																>
-																- {{i.Name}}
-																<span *ngIf="i.ForeignName"> - {{i.ForeignName}}</span>
+																} - {{i.Name}} @if (i.ForeignName) {
+																<span> - {{i.ForeignName}}</span>
+																}
 															</span>
 														</div>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
@@ -241,25 +252,30 @@
 											>
 												<ng-template ng-label-tmp let-i="item">
 													<ion-text>
-														<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
-															><b>{{i.Code}} -</b></ion-text
-														>
-														{{i.Name ?? 'Search account' | translate }}</ion-text
+														@if (i.Code) {
+														<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "><b>{{i.Code}} -</b></ion-text>
+														} {{i.Name ?? 'Search account' | translate }}</ion-text
 													>
 												</ng-template>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
-															<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+															@for (l of i.levels; track l) {
+															<span>&nbsp;&nbsp;&nbsp;</span>
+															}
 															<span [ngOptionHighlight]="search">
-																<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
+																@if (i.Code) {
+																<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
 																	><b>{{i.Code}}</b></ion-text
 																>
-																- {{i.Name}}
-																<span *ngIf="i.ForeignName"> - {{i.ForeignName}}</span>
+																} - {{i.Name}} @if (i.ForeignName) {
+																<span> - {{i.ForeignName}}</span>
+																}
 															</span>
 														</div>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
@@ -283,25 +299,30 @@
 											>
 												<ng-template ng-label-tmp let-i="item">
 													<ion-text>
-														<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
-															><b>{{i.Code}} -</b></ion-text
-														>
-														{{i.Name ?? 'Search account' | translate }}</ion-text
+														@if (i.Code) {
+														<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "><b>{{i.Code}} -</b></ion-text>
+														} {{i.Name ?? 'Search account' | translate }}</ion-text
 													>
 												</ng-template>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
-															<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+															@for (l of i.levels; track l) {
+															<span>&nbsp;&nbsp;&nbsp;</span>
+															}
 															<span [ngOptionHighlight]="search">
-																<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
+																@if (i.Code) {
+																<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
 																	><b>{{i.Code}}</b></ion-text
 																>
-																- {{i.Name}}
-																<span *ngIf="i.ForeignName"> - {{i.ForeignName}}</span>
+																} - {{i.Name}} @if (i.ForeignName) {
+																<span> - {{i.ForeignName}}</span>
+																}
 															</span>
 														</div>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
@@ -325,25 +346,30 @@
 											>
 												<ng-template ng-label-tmp let-i="item">
 													<ion-text>
-														<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
-															><b>{{i.Code}} -</b></ion-text
-														>
-														{{i.Name ?? 'Search account' | translate }}</ion-text
+														@if (i.Code) {
+														<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "><b>{{i.Code}} -</b></ion-text>
+														} {{i.Name ?? 'Search account' | translate }}</ion-text
 													>
 												</ng-template>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
-															<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+															@for (l of i.levels; track l) {
+															<span>&nbsp;&nbsp;&nbsp;</span>
+															}
 															<span [ngOptionHighlight]="search">
-																<ion-text *ngIf="i.Code" [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
+																@if (i.Code) {
+																<ion-text [color]="!i.IsActiveAccount ? 'primary' : (i.IsControlAccount? 'success': 'dark') "
 																	><b>{{i.Code}}</b></ion-text
 																>
-																- {{i.Name}}
-																<span *ngIf="i.ForeignName"> - {{i.ForeignName}}</span>
+																} - {{i.Name}} @if (i.ForeignName) {
+																<span> - {{i.ForeignName}}</span>
+																}
 															</span>
 														</div>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
@@ -352,9 +378,9 @@
 							</div>
 						</ion-col>
 					</ion-row>
-
 					<!-- Collection schedule -->
-					<ion-row class="hr-group" *ngIf="formGroup.get('IsLoanAccount').value">
+					@if (formGroup.get('IsLoanAccount').value) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 							<ion-list-header class="ion-no-padding">
 								<ion-label color="primary">{{'Collection schedule' | translate}}</ion-label>
@@ -371,9 +397,10 @@
 										<div class="col-number cell">{{'Have to pay' | translate}}</div>
 										<div class="col-number cell">{{'Total outstanding loans' | translate}}</div>
 										<!-- <div class="col-number cell">{{'Have to pay' | translate}}</div>
-                  <div class="col-number cell">{{'Outstanding debt' | translate}}</div> -->
+                                              <div class="col-number cell">{{'Outstanding debt' | translate}}</div> -->
 									</header>
-									<div class="row" [ngClass]="{'selected':c.CurrentPeriod==c.Period.PeriodNumber}" *ngFor="let c of collectionSchedule">
+									@for (c of collectionSchedule; track c) {
+									<div class="row" [ngClass]="{'selected':c.CurrentPeriod==c.Period.PeriodNumber}">
 										<div class="col-id cell">
 											<span>{{c.Period.PeriodNumber | number: '1.0-0'}}</span>
 										</div>
@@ -394,19 +421,21 @@
 											<span>{{c.TotalOutstandingLoansInPlan | number: '1.0-0'}}</span>
 										</div>
 										<!-- <div class="col-number cell">
-                      <span>{{c.HaveToPay | number: '1.0-0'}}</span>
-                    </div>
-                    <div class="col-number cell">
-                      <span>{{c.TotalOutstandingLoans | number: '1.0-0'}}</span>
-                    </div> -->
+                                                <span>{{c.HaveToPay | number: '1.0-0'}}</span>
+                                              </div>
+                                              <div class="col-number cell">
+                                                <span>{{c.TotalOutstandingLoans | number: '1.0-0'}}</span>
+                                              </div> -->
 									</div>
+									}
 								</section>
 							</div>
 						</ion-col>
 					</ion-row>
-
+					}
 					<!-- Other information -->
-					<ion-row class="hr-group" *ngIf="item.Id">
+					@if (item.Id) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 							<ion-list-header class="ion-no-padding">
 								<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -425,9 +454,11 @@
 							<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 						</ion-col>
 					</ion-row>
+					}
 				</form>
 			</ion-grid>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

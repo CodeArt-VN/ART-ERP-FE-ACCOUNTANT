@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,6 +10,7 @@ import { SYS_CurrencyProvider } from 'src/app/services/static/services.service';
 	selector: 'app-currency-detail',
 	templateUrl: './currency-detail.page.html',
 	styleUrls: ['./currency-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CurrencyDetailPage extends PageBase {
@@ -59,7 +60,7 @@ export class CurrencyDetailPage extends PageBase {
 			this.loadData();
 		}
 	}
-	
+
 	async saveChange() {
 		return this.saveChange2();
 	}

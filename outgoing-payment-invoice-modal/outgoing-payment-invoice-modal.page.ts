@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -12,6 +12,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-outgoing-payment-invoice-modal',
 	templateUrl: './outgoing-payment-invoice-modal.page.html',
 	styleUrls: ['./outgoing-payment-invoice-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OutgoingPaymentInvoiceModalPage extends PageBase {
@@ -188,12 +189,12 @@ export class OutgoingPaymentInvoiceModalPage extends PageBase {
 	SaveSelectedOrders() {
 		this.selectedItems = this.selectedItems.filter((d) => d.PaidAmount != 0);
 		this.selectedItems.forEach((i) => {
-			(i.IDInvoice = i.Id),
+			((i.IDInvoice = i.Id),
 				(i.Id = 0),
 				(i.IDPaymentDetail = i.IDOutgoingPaymentDetail),
 				(i.IDBusinessPartner = i.IDBusinessPartner),
 				(i.Name = i.Name),
-				(i.Amount = i.PaidAmount);
+				(i.Amount = i.PaidAmount));
 		});
 		this.selectedItems.Amount = this.total.Amount;
 		this.modalController.dismiss(this.selectedItems);

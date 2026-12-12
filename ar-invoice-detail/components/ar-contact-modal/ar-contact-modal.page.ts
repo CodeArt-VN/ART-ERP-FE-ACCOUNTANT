@@ -1,6 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
-import { ModalController, NavController, LoadingController } from '@ionic/angular';
+import { ModalController, NavController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { CRM_ContactProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
 import { CRM_ContactService } from 'src/app/pages/CRM/.services/contact.service';
@@ -11,6 +11,7 @@ import { catchError, concat, distinctUntilChanged, of, Subject, switchMap, tap }
 	selector: 'app-ar-contact-modal',
 	templateUrl: './ar-contact-modal.page.html',
 	styleUrls: ['./ar-contact-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ARContactModalPage extends PageBase {
@@ -66,9 +67,7 @@ export class ARContactModalPage extends PageBase {
 			IDOwner: '',
 		});
 	});
-	
-	
-	
+
 	// {
 	// 	searchProvider: this.staffProvider,
 	// 	loading: false,
@@ -179,47 +178,45 @@ export class ARContactModalPage extends PageBase {
 				IDContact: this.formGroup.get('Id').value,
 				WorkPhone: this.formGroup.get('WorkPhone').value,
 			};
-			this.contactService
-				.checkExistWorkPhone(queryChecking)
-				.then((result: any) => {
-					if (result) {
-						this.env
-							.showPrompt('Contact has been existed, do you want to load information?')
-							.then((_) => {
-								this.pageProvider
-									.search({
-										WorkPhone_eq: this.formGroup.controls.WorkPhone.value,
-										SkipMCP: true,
-										SkipAddress: true,
-									})
-									.toPromise()
-									.then((results: any) => {
-										if (results.length == 0) {
-											this.resetForm();
-										} else {
-											this.formGroup.patchValue(results[0]);
-											this.formGroup.markAsPristine();
-											this.formGroup.get('WorkPhone').markAsDirty();
-											this.formGroup.disable();
-											this.formGroup.get('WorkPhone').enable();
-											if (results[0]?._Owner) this.salemanDataSource.selected = [results[0]?._Owner];
-											//this.salemanDataSource.searchQuery.IDOwner = results[0].IDOwner
-											this.salemanDataSource.initSearch();
-											this.item = results[0]; // hiện component TaxAddress
-										}
-									});
-							})
-							.catch((err) => {
-								this.formGroup.controls.WorkPhone.setErrors({
-									incorrect: true,
+			this.contactService.checkExistWorkPhone(queryChecking).then((result: any) => {
+				if (result) {
+					this.env
+						.showPrompt('Contact has been existed, do you want to load information?')
+						.then((_) => {
+							this.pageProvider
+								.search({
+									WorkPhone_eq: this.formGroup.controls.WorkPhone.value,
+									SkipMCP: true,
+									SkipAddress: true,
+								})
+								.toPromise()
+								.then((results: any) => {
+									if (results.length == 0) {
+										this.resetForm();
+									} else {
+										this.formGroup.patchValue(results[0]);
+										this.formGroup.markAsPristine();
+										this.formGroup.get('WorkPhone').markAsDirty();
+										this.formGroup.disable();
+										this.formGroup.get('WorkPhone').enable();
+										if (results[0]?._Owner) this.salemanDataSource.selected = [results[0]?._Owner];
+										//this.salemanDataSource.searchQuery.IDOwner = results[0].IDOwner
+										this.salemanDataSource.initSearch();
+										this.item = results[0]; // hiện component TaxAddress
+									}
 								});
+						})
+						.catch((err) => {
+							this.formGroup.controls.WorkPhone.setErrors({
+								incorrect: true,
 							});
-					} else {
-						this.formGroup.enable();
-						this.formGroup.get('Id').setValue(0);
-						this.item.Id = 0;
-					}
-				});
+						});
+				} else {
+					this.formGroup.enable();
+					this.formGroup.get('Id').setValue(0);
+					this.item.Id = 0;
+				}
+			});
 		}
 	}
 	resetForm() {

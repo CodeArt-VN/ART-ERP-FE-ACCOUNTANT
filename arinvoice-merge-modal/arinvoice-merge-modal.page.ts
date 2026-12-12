@@ -1,12 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -17,6 +15,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-arinvoice-merge-modal',
 	templateUrl: './arinvoice-merge-modal.page.html',
 	styleUrls: ['./arinvoice-merge-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ARInvoiceMergeModalPage extends PageBase {
@@ -194,7 +193,6 @@ export class ARInvoiceMergeModalPage extends PageBase {
 
 	mergeARInvoice() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		this.item.IsMergeToEInvoice = this.isMergeToEInvoice;
 		this.item.IsSubmitToEhoadon = this.isSubmitToEhoadon;
@@ -210,7 +208,8 @@ export class ARInvoiceMergeModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.mergeInvoice(this.item)
+				this.pageProvider
+					.mergeInvoice(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

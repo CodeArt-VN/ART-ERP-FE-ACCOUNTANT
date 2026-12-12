@@ -28,8 +28,8 @@
 			</ion-button>
 
 			<!-- <ion-button title="{{'Help' | translate}}" (click)="help()">
-        <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
-      </ion-button> -->
+      <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+    </ion-button> -->
 
 			<ion-button title="{{'Close' | translate}}" color="secondary" (click)="closeModal()">
 				<ion-icon slot="icon-only" name="close"></ion-icon>
@@ -42,36 +42,47 @@
 				<input (change)="toggleSelectAll()" [(ngModel)]="isAllChecked" class="c-checkbox" type="checkbox" />
 			</div>
 			<div class="col-id cell" (click)="sortToggle('Id')">
-				#{{'Sale order' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Id" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Id" name="search" color="primary"></ion-icon>
+				#{{'Sale order' | translate}} @if (sort.Id) {
+				<ion-icon class="min-btn" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Id) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 
 			<div class="col-code cell" (click)="sortToggle('OrderDate')">
-				{{'Daily order' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.OrderDate" [name]="sort.OrderDate == 'OrderDate'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.OrderDate" name="search" color="primary"></ion-icon>
+				{{'Daily order' | translate}} @if (sort.OrderDate) {
+				<ion-icon class="min-btn" [name]="sort.OrderDate == 'OrderDate'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.OrderDate) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-name cell" (click)="sortToggle('CustomerName')">
 				{{'Customer' | translate}}
 				<small>#Id</small>
 
-				<ion-icon class="min-btn" *ngIf="sort.CustomerName" [name]="sort.CustomerName == 'CustomerName'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.CustomerName" name="search" color="primary"></ion-icon>
+				@if (sort.CustomerName) {
+				<ion-icon class="min-btn" [name]="sort.CustomerName == 'CustomerName'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.CustomerName) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 
 				<small class="right">
 					<ion-text color="dark"> {{'Address' | translate}}</ion-text>
 				</small>
 			</div>
 			<div class="col-code cell money" (click)="sortToggle('Debt')">
-				{{'Debt' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Debt" [name]="sort.Debt == 'Debt'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.ProductWeight" name="search" color="primary"></ion-icon>
+				{{'Debt' | translate}} @if (sort.Debt) {
+				<ion-icon class="min-btn" [name]="sort.Debt == 'Debt'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.ProductWeight) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell" (click)="sortToggle('Code')">
-				{{'Code' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Code" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Code" name="search" color="primary"></ion-icon>
+				{{'Code' | translate}} @if (sort.Code) {
+				<ion-icon class="min-btn" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Code) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 		</header>
 
@@ -82,7 +93,9 @@
 				</div>
 				<div class="col-id cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Id" class="c-input" [ngClass]="{active: query.Id}" type="text" />
-					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" *ngIf="query.Id" name="close-circle-outline"></ion-icon>
+					@if (query.Id) {
+					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -93,11 +106,15 @@
 						[ngClass]="{active: query.OrderDate}"
 						type="date"
 					/>
-					<ion-icon class="min-btn" (click)="query.OrderDate=''; refresh()" *ngIf="query.OrderDate" name="close-circle-outline"></ion-icon>
+					@if (query.OrderDate) {
+					<ion-icon class="min-btn" (click)="query.OrderDate=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-name cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.CustomerName" class="c-input" [ngClass]="{active: query.CustomerName}" type="text" />
-					<ion-icon class="min-btn" (click)="query.CustomerName=''; refresh()" *ngIf="query.CustomerName" name="close-circle-outline"></ion-icon>
+					@if (query.CustomerName) {
+					<ion-icon class="min-btn" (click)="query.CustomerName=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 
 					<div class="right">
 						<b><ion-text color="danger">{{'Total' | translate}} {{selectedItems.length}} {{'Order' | translate}}:</ion-text></b>
@@ -106,7 +123,9 @@
 				<div class="col-code cell"></div>
 				<div class="col-code cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Code" class="c-input" [ngClass]="{active: query.Code}" type="text" />
-					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" *ngIf="query.Code" name="close-circle-outline"></ion-icon>
+					@if (query.Code) {
+					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<button mat-raised-button type="submit" style="display: none">Search</button>
 			</header>
@@ -115,14 +134,16 @@
 </ion-header>
 <ion-content appScrollbarTheme class="header-table" [fullscreen]="true">
 	<section class="table">
-		<div class="row" [ngClass]="{selected: i.checked}" *ngFor="let i of items">
+		@for (i of items; track i) {
+		<div class="row" [ngClass]="{selected: i.checked}">
 			<div class="col-checkbox cell">
 				<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 			</div>
 			<div class="col-id cell">{{i.Id}}</div>
 			<div class="col-code cell" (click)="query.OrderDate=i.Query; pageConfig.isShowSearch=true; refresh()">
-				{{i.OrderDateText}}
-				<small *ngIf="i.OrderTimeText ">{{i.OrderTimeText}}</small>
+				{{i.OrderDateText}} @if (i.OrderTimeText ) {
+				<small>{{i.OrderTimeText}}</small>
+				}
 			</div>
 			<div class="col-name cell">
 				<span [ngOptionHighlight]="query.CustomerName">{{i.CustomerName}}</span>
@@ -147,5 +168,6 @@
 			<div class="col-code cell money">{{i.Debt}}</div>
 			<div class="col-code cell">{{i.Code}}</div>
 		</div>
+		}
 	</section>
 </ion-content>
