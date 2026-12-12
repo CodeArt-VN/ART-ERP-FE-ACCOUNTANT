@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IncomingPaymentSaleOrderModalPage } from './incoming-payment-sale-order-modal.page';
 
@@ -7,7 +7,7 @@ describe('IncomingPaymentSaleOrderModalPage', () => {
 	let component: IncomingPaymentSaleOrderModalPage;
 	let fixture: ComponentFixture<IncomingPaymentSaleOrderModalPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [IncomingPaymentSaleOrderModalPage],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],

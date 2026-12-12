@@ -1,38 +1,31 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			(click)="createEInvoice()"
-			*ngIf="pageConfig.canCreateEInvoice && pageConfig.ShowCreateEInvoice"
-			tollbarSelected
-			class="clickable"
-			title="{{'Create E-Invoice' | translate}}"
-		>
+		@if (pageConfig.canCreateEInvoice && pageConfig.ShowCreateEInvoice) {
+		<ion-button (click)="createEInvoice()" tollbarSelected class="clickable" title="{{'Create E-Invoice' | translate}}">
 			<ion-icon name="receipt-outline" color="primary" slot="icon-only"></ion-icon>
 		</ion-button>
-
-		<ion-button
-			(click)="updateEInvoice()"
-			*ngIf="pageConfig.canCreateEInvoice && pageConfig.ShowUpdateEInvoice"
-			tollbarSelected
-			class="clickable"
-			title="{{ 'Update EInvoice' | translate }}"
-		>
+		} @if (pageConfig.canCreateEInvoice && pageConfig.ShowUpdateEInvoice) {
+		<ion-button (click)="updateEInvoice()" tollbarSelected class="clickable" title="{{ 'Update EInvoice' | translate }}">
 			<ion-icon color="success" slot="icon-only" name="reload-outline"></ion-icon>
 		</ion-button>
-		<ion-button (click)="syncEInvoice()" tollbarSelected title="{{'Sync EInvoice' | translate}}" *ngIf="pageConfig.canCreateEInvoice && pageConfig.ShowUpdateEInvoice">
+		} @if (pageConfig.canCreateEInvoice && pageConfig.ShowUpdateEInvoice) {
+		<ion-button (click)="syncEInvoice()" tollbarSelected title="{{'Sync EInvoice' | translate}}">
 			<ion-icon color="success" slot="icon-only" name="sync"></ion-icon>
 		</ion-button>
-		<ion-button (click)="signARInvoice()" tollbarSelected title="Ký hóa đơn" *ngIf="pageConfig.canSignEInvoice && pageConfig.ShowSignEInvoice">
+		} @if (pageConfig.canSignEInvoice && pageConfig.ShowSignEInvoice) {
+		<ion-button (click)="signARInvoice()" tollbarSelected title="Ký hóa đơn">
 			<ion-icon color="danger" slot="icon-only" name="signature"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content appScrollbarTheme class="scrollx" [fullscreen]="true">
-
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" vertical="top" horizontal="end" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
 	</ion-fab>
+	}
 
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 	<div class="safe-max-width">
@@ -56,7 +49,8 @@
 			<datatable-column class="col-date" format="yyyy-MM-dd" name="Invoice date" property="InvoiceDate" filterControlType="time-frame"></datatable-column>
 			<datatable-column class="col-name flex-break" name="Customer name" property="_BusinessPartner.Name">
 				<ng-template let-i="row" datatable-cell-template>
-					<div *ngIf="i._BusinessPartner">
+					@if (i._BusinessPartner) {
+					<div>
 						<span title="{{'View Invoice details' | translate}}">
 							<a
 								[href]="'#/'+'business-partner/'+i._BusinessPartner.Id"
@@ -66,57 +60,69 @@
 								{{i._BusinessPartner.Id}}
 								<ion-icon name="open-outline"></ion-icon>
 							</a>
-							{{i._BusinessPartner.Name}}
-							<small class="taxid" *ngIf="i.BuyerTaxCode"> {{i.BuyerTaxCode}} </small>
-							<small class="taxid" *ngIf="i.BuyerIdentityNumber"> {{i.BuyerIdentityNumber}} </small>
+							{{i._BusinessPartner.Name}} @if (i.BuyerTaxCode) {
+							<small class="taxid"> {{i.BuyerTaxCode}} </small>
+							} @if (i.BuyerIdentityNumber) {
+							<small class="taxid"> {{i.BuyerIdentityNumber}} </small>
+							}
 						</span>
 						<!-- <div *ngIf="pageConfig.ARIsShowBranch && i._Branch">
-							<ion-text color="medium">
-								<small [innerHtml]="i._Branch.Name"></small>
-							</ion-text>
-						</div> -->
-						<div *ngIf="i.Remark">
+              <ion-text color="medium">
+                <small [innerHtml]="i._Branch.Name"></small>
+              </ion-text>
+            </div> -->
+						@if (i.Remark) {
+						<div>
 							<ion-text color="warning">
 								<i [innerHtml]="i.Remark"></i>
 							</ion-text>
 						</div>
+						}
 					</div>
+					}
 				</ng-template>
 			</datatable-column>
 
-			<datatable-column *ngIf="pageConfig.ARIsShowBranch" class="col-code" name="Branch" property="_Branch.Name">
+			@if (pageConfig.ARIsShowBranch) {
+			<datatable-column class="col-code" name="Branch" property="_Branch.Name">
 				<ng-template let-i="row" datatable-cell-template>
 					<span title="{{i._Branch?.Name}}">{{i._Branch?.ShortName || i._Branch?.Name}}</span>
 				</ng-template>
 			</datatable-column>
+			}
 
 			<datatable-column class="col-id" name="SO Id" property="_SaleOrder.Id">
 				<ng-template let-i="row" datatable-cell-template>
-					<a *ngIf="i._SaleOrder?.Id" [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]">
-						<span class="show-small-inline">{{'SO:' | translate}} </span> {{i._SaleOrder.Id}}
-					</a>
+					@if (i._SaleOrder?.Id) {
+					<a [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]"> <span class="show-small-inline">{{'SO:' | translate}} </span> {{i._SaleOrder.Id}} </a>
+					}
 				</ng-template>
 			</datatable-column>
 
-			<datatable-column *ngIf="pageConfig.ARIsShowBillNo" class="col-id" name="Bill no" property="_SaleOrder.DailyBillNo">
+			@if (pageConfig.ARIsShowBillNo) {
+			<datatable-column class="col-id" name="Bill no" property="_SaleOrder.DailyBillNo">
 				<ng-template let-i="row" datatable-cell-template>
-					<a *ngIf="i._SaleOrder?.DailyBillNo" [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]">
+					@if (i._SaleOrder?.DailyBillNo) {
+					<a [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]">
 						<span class="show-small-inline">{{'Bill number:' | translate}} </span> {{i._SaleOrder.DailyBillNo}}
 					</a>
+					}
 				</ng-template>
 			</datatable-column>
-
-			<datatable-column *ngIf="pageConfig.ARIsShowSOCode" class="col-code" name="SO Code" property="_SaleOrder.Code">
+			} @if (pageConfig.ARIsShowSOCode) {
+			<datatable-column class="col-code" name="SO Code" property="_SaleOrder.Code">
 				<ng-template let-i="row" datatable-cell-template>
-					<a *ngIf="i._SaleOrder?.Code" [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]">
-						<span class="show-small-inline">{{'SO Code:' | translate}} </span> {{i._SaleOrder.Code}}
-					</a>
+					@if (i._SaleOrder?.Code) {
+					<a [routerLink]="['/sale-order-mobile/viewer/'+i._SaleOrder.Id]"> <span class="show-small-inline">{{'SO Code:' | translate}} </span> {{i._SaleOrder.Code}} </a>
+					}
 				</ng-template>
 			</datatable-column>
+			}
 
 			<datatable-column class="col-code" name="Invoice No." property="InvoiceNo">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.InvoiceNo">
+					@if (i.InvoiceNo) {
+					<span>
 						<!-- [href]="'http://tracuu.ehoadon.vn/'+i.InvoiceCode" -->
 						<!-- https://tchd.ehoadon.vn/Lookup?InvoiceGUID=83f78b70-ef0b-4442-b471-88cc413bd8f5 -->
 						<a [href]="'https://tchd.ehoadon.vn/Lookup?InvoiceGUID='+i.InvoiceGUID+''" target="_blank" title="{{'Search e-invoice' | translate}}">
@@ -124,15 +130,17 @@
 							{{i.InvoiceForm}}{{i.InvoiceSerial}}-{{i.InvoiceNo}}
 						</a>
 					</span>
+					}
 				</ng-template>
 			</datatable-column>
 
 			<datatable-column class="col-number bold" format="1.0-0" name="Total" property="TotalAfterTax"></datatable-column>
 			<datatable-column class="col-status" name="Status" property="Status" filterControlType="ng-select" [filterDataSource]="statusList">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name">
-						{{i._Status?.Name}}
-						<abbr class="clickable" (click)="query.Id=i.IDParent; refresh()" *ngIf="i.IDParent"> >{{i.IDParent}} </abbr>
+					<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)">
+						{{i._Status?.Name}} @if (i.IDParent) {
+						<abbr class="clickable" (click)="query.Id=i.IDParent; refresh()"> >{{i.IDParent}} </abbr>
+						}
 					</ion-badge>
 				</ng-template>
 			</datatable-column>

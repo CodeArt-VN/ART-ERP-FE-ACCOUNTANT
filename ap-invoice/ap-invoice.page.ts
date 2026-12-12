@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { WMS_ReceiptProvider } from 'src/app/services/static/services.service';
@@ -15,6 +15,7 @@ import { SearchAsyncPopoverPage } from '../../PURCHASE/search-async-popover/sear
 	selector: 'app-ap-invoice',
 	templateUrl: 'ap-invoice.page.html',
 	styleUrls: ['ap-invoice.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class APInvoicePage extends PageBase {
@@ -82,7 +83,7 @@ export class APInvoicePage extends PageBase {
 	loadedData(event) {
 		this.items.forEach((i) => {
 			i._Status = this.statusList.find((d) => d.Code == i.Status);
-			if(this.pageConfig.ARIsShowBranch){
+			if (this.pageConfig.ARIsShowBranch) {
 				i._Branch = this.env.branchList.find((b) => b.Id == i.IDBranch);
 			}
 		});

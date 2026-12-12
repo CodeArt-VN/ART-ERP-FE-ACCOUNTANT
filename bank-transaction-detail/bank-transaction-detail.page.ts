@@ -1,14 +1,9 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BANK_AccountProvider,
-	BANK_OutgoingPaymentProvider,
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-} from 'src/app/services/static/services.service';
+import { BANK_AccountProvider, BANK_OutgoingPaymentProvider, BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
@@ -24,6 +19,7 @@ import { BANK_IncomingPaymentService } from '../.services/bank-incoming-payment.
 	selector: 'app-bank-transaction-detail',
 	templateUrl: './bank-transaction-detail.page.html',
 	styleUrls: ['./bank-transaction-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BankTransactionDetailPage extends PageBase {
@@ -89,10 +85,10 @@ export class BankTransactionDetailPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
-	
+
 	// {
 	// 	searchProvider: this.contactProvider,
 	// 	loading: false,

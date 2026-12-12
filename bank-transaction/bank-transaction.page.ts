@@ -1,22 +1,19 @@
 import { Location } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
-import {
-	BANK_AccountProvider,
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-} from 'src/app/services/static/services.service';
+import { BANK_AccountProvider, BRA_BranchProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { BANK_TransactionService } from '../.services/bank-transaction.service';
 
 @Component({
 	selector: 'app-bank-transaction',
 	templateUrl: 'bank-transaction.page.html',
 	styleUrls: ['bank-transaction.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BankTransactionPage extends PageBase {

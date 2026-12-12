@@ -1,27 +1,21 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			title="{{ 'Create E-Invoice' | translate }}"
-			*ngIf="pageConfig.canCreateEInvoice && this.formGroup.get('Status').value =='ARInvoiceApproved'"
-			(click)="createEInvoice()"
-		>
+		@if (pageConfig.canCreateEInvoice && this.formGroup.get('Status').value =='ARInvoiceApproved') {
+		<ion-button title="{{ 'Create E-Invoice' | translate }}" (click)="createEInvoice()">
 			<ion-icon color="success" slot="icon-only" name="receipt-outline"></ion-icon>
 		</ion-button>
-
-		<ion-button
-			class="ion-hide-md-down"
-			title="{{ 'Approve' | translate }}"
-			*ngIf="pageConfig.canApproveInvoice && this.formGroup.get('Status').value =='ARInvoicePending'"
-			(click)="approveInvoices()"
-		>
+		} @if (pageConfig.canApproveInvoice && this.formGroup.get('Status').value =='ARInvoicePending') {
+		<ion-button class="ion-hide-md-down" title="{{ 'Approve' | translate }}" (click)="approveInvoices()">
 			<ion-icon color="success" slot="icon-only" name="thumbs-up-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="order-detail-page" style="position: absolute"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -32,7 +26,9 @@
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
 						<app-form-control [field]="{id:'Id', type : 'number', form : formGroup }" (change)="saveChange()">
-							<small label *ngIf="item.IDSaleOrder"><a [routerLink]="['/sale-order/'+item.IDSaleOrder]">{{'From' | translate}} SO: {{item.IDSaleOrder}}</a></small>
+							@if (item.IDSaleOrder) {
+							<small label><a [routerLink]="['/sale-order/'+item.IDSaleOrder]">{{'From' | translate}} SO: {{item.IDSaleOrder}}</a></small>
+							}
 						</app-form-control>
 						<app-form-control
 							[field]="{id:'IDBusinessPartner', label: 'Customer', type : 'ng-select-bp', form : formGroup,  dataSource: IDBusinessPartnerDataSource,  bindValue: 'Id', appendTo:'#order-detail-page' }"
@@ -40,20 +36,14 @@
 							(nav)="nav($event)"
 						>
 							<small label
-								><ion-button
-									label
-									*ngIf=" pageConfig.canAddCustomer && isShowAddContactBtn"
-									style="position: absolute; top: -13px"
-									class="ion-float-right"
-									size="small"
-									(click)="addContact()"
-								>
+								>@if ( pageConfig.canAddCustomer && isShowAddContactBtn) {
+								<ion-button label style="position: absolute; top: -13px" class="ion-float-right" size="small" (click)="addContact()">
 									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 									{{'Create new customer' | translate}}
-								</ion-button></small
+								</ion-button>
+								}</small
 							>
 						</app-form-control>
-
 						<app-form-control
 							[field]="{id:'TypeCreateInvoice', label: 'A/R content type', type : 'ng-select', form : formGroup,  dataSource: contentTypeList,  bindLabel: 'Name',  bindValue: 'Code' , appendTo:'#order-detail-page'}"
 							(change)="TypeCreateInvoiceChange($event)"
@@ -78,31 +68,36 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
-					<ion-segment-button value="s1" *ngIf="!item.IDSaleOrder">
+					@if (!item.IDSaleOrder) {
+					<ion-segment-button value="s1">
 						<ion-label>{{'A/R invoice list' | translate}}</ion-label>
 					</ion-segment-button>
+					}
 					<ion-segment-button value="s2">
 						<ion-label>{{'Items' | translate}}</ion-label>
 					</ion-segment-button>
-					<ion-segment-button value="s4" *ngIf="formGroup.get('TypeCreateInvoice').value == 'DescriptionOfContent'">
+					@if (formGroup.get('TypeCreateInvoice').value == 'DescriptionOfContent') {
+					<ion-segment-button value="s4">
 						<ion-label>{{'Content' | translate}}</ion-label>
 					</ion-segment-button>
-
+					}
 					<ion-segment-button value="s3">
 						<ion-label>{{'Other information' | translate}}</ion-label>
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
 			<!-- Invoice list -->
-			<div *ngIf="segmentView == 's1'" style="max-width: 1250px; margin: auto">
-				<app-child-invoice [canEdit]="pageConfig.canEdit" [IDParent]="item?.Id" (onUpdate)="refresh()"></app-child-invoice>
+			@if (segmentView == 's1') {
+			<div style="max-width: 1250px; margin: auto">
+				<app-child-invoice [canEdit]="pageConfig.canEdit" [IDParent]="$safeNavigationMigration(item?.Id)" (onUpdate)="refresh()"></app-child-invoice>
 			</div>
+			}
 			<!-- Items list -->
-			<div *ngIf="segmentView == 's2'" class="table-contain" style="max-width: 1250px">
+			@if (segmentView == 's2') {
+			<div class="table-contain" style="max-width: 1250px">
 				<form [formGroup]="formGroup">
 					<ng-container formArrayName="Lines">
 						<section class="table" style="min-width: 1100px">
@@ -116,11 +111,14 @@
 								<div class="col-money cell">{{'Discount' | translate}}</div>
 								<div class="col-number cell">{{'Tax rate' | translate}}</div>
 								<div class="col-money cell">{{'Total' | translate}}</div>
-								<a class="col-icon cell clickable" *ngIf="pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild" (click)="addNewLine()">
+								@if (pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild) {
+								<a class="col-icon cell clickable" (click)="addNewLine()">
 									<ion-icon color="success" class="min-btn" name="add-outline"></ion-icon>
 								</a>
+								}
 							</header>
-							<div class="row" *ngFor="let g of formGroup.get('Lines')['controls']; let idx = index;">
+							@for (g of formGroup.get('Lines')['controls']; track g; let idx = $index) {
+							<div class="row">
 								<ng-container [formGroup]="g">
 									<div class="col-id cell">{{idx+1}}</div>
 									<div class="col-name cell">
@@ -133,22 +131,20 @@
 											(change)="IDItemChange($event, g);"
 											(nav)="nav($event)"
 										></app-input-control>
-
 										<!-- <ng-select appendTo="#order-detail-page" class="c-input" (change)="IDItemChange($event, g);" labelForId="IDItem" formControlName="IDItem" [items]="g.get('_IDItemDataSource').value.items$ | async" [typeahead]="g.get('_IDItemDataSource').value.input$" [loading]="g.get('_IDItemDataSource').value.loading" [clearable]="true" bindValue="Id" placeholder="{{'Type to search...' | translate}}">
-											<ng-template ng-label-tmp let-i="item">
-												<div *ngIf="i.Id">
-													<a [routerLink]="['/item/'+i.Id]" (mousedown)="$event.stopPropagation()">#{{i.Id}} <ion-icon name="open-outline"></ion-icon></a>
-													<span [title]="i.Name"> <b *ngIf="i.Code" (mousedown)="$event.stopPropagation()">{{i.Code}}</b> {{i.Name}}</span>
-
-												</div>
-											</ng-template>
-											<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-												<div *ngIf="i">
-													<div><span [ngOptionHighlight]="search">{{i.Name}}</span></div>
-													<small>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small>
-												</div>
-											</ng-template>
-										</ng-select> -->
+                            <ng-template ng-label-tmp let-i="item">
+                              <div *ngIf="i.Id">
+                                <a [routerLink]="['/item/'+i.Id]" (mousedown)="$event.stopPropagation()">#{{i.Id}} <ion-icon name="open-outline"></ion-icon></a>
+                                <span [title]="i.Name"> <b *ngIf="i.Code" (mousedown)="$event.stopPropagation()">{{i.Code}}</b> {{i.Name}}</span>
+                              </div>
+                            </ng-template>
+                            <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+                              <div *ngIf="i">
+                                <div><span [ngOptionHighlight]="search">{{i.Name}}</span></div>
+                                <small>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small>
+                              </div>
+                            </ng-template>
+                          </ng-select> -->
 									</div>
 									<div class="col-number cell">
 										<app-input-control
@@ -210,24 +206,31 @@
 											g.controls.TaxRate.value)/100) | number: '1.0-0' }}</span
 										>
 									</div>
-									<a class="col-icon cell clickable" *ngIf="pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild" (click)="removeLine(g, idx)">
+									@if (pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild) {
+									<a class="col-icon cell clickable" (click)="removeLine(g, idx)">
 										<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
 									</a>
+									}
 								</ng-container>
 							</div>
+							}
 							<div class="row">
 								<div class="col-name cell text-right bold">{{'Total' | translate}}</div>
 								<div class="col-money cell">
 									<span class="c-input disable bold">{{ item.TotalAfterTax | number: '1.0-0'}}</span>
 								</div>
-								<a class="col-icon cell" *ngIf="pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild"> </a>
+								@if (pageConfig.canEdit && !this.item.IDSaleOrder && !this.item._HasChild) {
+								<a class="col-icon cell"> </a>
+								}
 							</div>
 						</section>
 					</ng-container>
 				</form>
 			</div>
+			}
 			<!-- Content list -->
-			<div *ngIf="segmentView == 's4'" class="table-contain" style="max-width: 1250px">
+			@if (segmentView == 's4') {
+			<div class="table-contain" style="max-width: 1250px">
 				<form [formGroup]="formGroup">
 					<ng-container formArrayName="Contents">
 						<section class="table" style="min-width: 1100px">
@@ -239,11 +242,14 @@
 								<div class="col-money cell">{{'Unit price' | translate}}</div>
 								<div class="col-number cell">{{'Tax rate' | translate}}</div>
 								<div class="col-money cell">{{'Total' | translate}}</div>
-								<a class="col-icon cell clickable" *ngIf="pageConfig.canEdit" (click)="addNewContent()">
+								@if (pageConfig.canEdit) {
+								<a class="col-icon cell clickable" (click)="addNewContent()">
 									<ion-icon color="success" class="min-btn" name="add-outline"></ion-icon>
 								</a>
+								}
 							</header>
-							<div class="row" *ngFor="let g of formGroup.get('Contents')['controls']; let idx = index;">
+							@for (g of formGroup.get('Contents')['controls']; track g; let idx = $index) {
+							<div class="row">
 								<ng-container [formGroup]="g">
 									<div class="col-id cell">{{idx+1}}</div>
 									<div class="col-name cell">
@@ -272,7 +278,6 @@
 											thousandSeparator=","
 										/>
 									</div>
-
 									<div class="col-number cell">
 										<select class="c-input c-dropdown" (change)="saveChange()" formControlName="TaxRate">
 											<option [value]="0">0%</option>
@@ -283,34 +288,43 @@
 											<option [value]="-2">{{'non- tax declaration' | translate}}</option>
 										</select>
 									</div>
-
 									<div class="col-money cell">
 										<span class="c-input disable"
 											>{{ (g.controls.Quantity.value * g.controls.UoMPrice.value ) * (1+(g.controls.TaxRate.value < 0? 0: g.controls.TaxRate.value)/100) |
 											number: '1.0-0' }}</span
 										>
 									</div>
-									<a class="col-icon cell clickable" *ngIf="pageConfig.canEdit" (click)="removeContent(g, idx)">
+									@if (pageConfig.canEdit) {
+									<a class="col-icon cell clickable" (click)="removeContent(g, idx)">
 										<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
 									</a>
+									}
 								</ng-container>
 							</div>
+							}
 							<div class="row">
 								<div class="col-name cell text-right bold">
-									<span *ngIf="item._ContentsTotal >= item.TotalAfterTax">{{'Total' | translate}}</span>
-									<ion-text color="warning" *ngIf="item._ContentsTotal < item.TotalAfterTax"> {{'Please check the total!' | translate}} </ion-text>
+									@if (item._ContentsTotal >= item.TotalAfterTax) {
+									<span>{{'Total' | translate}}</span>
+									} @if (item._ContentsTotal < item.TotalAfterTax) {
+									<ion-text color="warning"> {{'Please check the total!' | translate}} </ion-text>
+									}
 								</div>
 								<div class="col-money cell">
 									<span class="c-input disable bold"> {{ item._ContentsTotal | number: '1.0-0'}}</span>
 								</div>
-								<a class="col-icon cell" *ngIf="pageConfig.canEdit"> </a>
+								@if (pageConfig.canEdit) {
+								<a class="col-icon cell"> </a>
+								}
 							</div>
 						</section>
 					</ng-container>
 				</form>
 			</div>
+			}
 			<!-- Order information -->
-			<div class="ion-padding" *ngIf="segmentView == 's3'">
+			@if (segmentView == 's3') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<!-- Invoice information -->
@@ -390,7 +404,8 @@
 							</ion-col>
 						</ion-row>
 						<!-- Other information -->
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -409,10 +424,13 @@
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

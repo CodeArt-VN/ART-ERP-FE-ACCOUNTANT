@@ -1,77 +1,72 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			*ngIf="ShowAssignBranchAndBP && selectedItems.length>0 && pageConfig.canEdit"
-			title="{{'Assign branch and contact' | translate}}"
-			color="secondary"
-			(click)="presentPopover()"
-		>
+		@if (ShowAssignBranchAndBP && selectedItems.length>0 && pageConfig.canEdit) {
+		<ion-button title="{{'Assign branch and contact' | translate}}" color="secondary" (click)="presentPopover()">
 			<ion-icon color="success" slot="icon-only" name="layers-outline"></ion-icon>
 		</ion-button>
-		<ion-button *ngIf="pageConfig.canEdit" (click)="FindMatchingCriteria()" title="{{'Find mactching criteria' | translate}}" color="danger">
+		} @if (pageConfig.canEdit) {
+		<ion-button (click)="FindMatchingCriteria()" title="{{'Find mactching criteria' | translate}}" color="danger">
 			<ion-icon name="git-compare-outline"></ion-icon>
 		</ion-button>
-
-		<ion-button *ngIf="pageConfig.canEdit" (click)="onClickImport()" title="{{'Import MB transaction' | translate}}" color="danger">
+		} @if (pageConfig.canEdit) {
+		<ion-button (click)="onClickImport()" title="{{'Import MB transaction' | translate}}" color="danger">
 			<ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
 			<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="importMBTransaction($event)" />
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="left" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab
-		*ngIf="pageConfig.isShowFeature && groupControl.groupList.length > 0"
-		[ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}"
-		class="feature no-print"
-		vertical="bottom"
-		horizontal="start"
-		slot="fixed"
-	>
-		<ng-container *ngFor="let g of groupControl.groupList">
-			<ion-list>
-				<!-- <ion-item-divider *ngIf="!g.IDParent">
-					<ion-label>{{g.Name}}</ion-label>
-					</ion-item-divider> -->
-
-				<ion-list-header *ngIf="g.children.length > 0" lines="full">
-					<ion-label color="dark">{{g.Name}}</ion-label>
-				</ion-list-header>
-			</ion-list>
-			<ng-container *ngFor="let c of g.children">
-				<ion-card *ngIf="c.IDParent" (click)="onGroupChange(c)" class="clickable" [color]="c.Id == groupControl.selectedGroup?.Id? 'primary': 'light' ">
-					<ion-card-header>
-						<ion-card-title title="{{'Working balance' | translate}}">
-							{{c.WorkingBalance | number: '1.0-0' }}
-							<small
-								><small><small> {{c.Currency}} </small></small></small
-							>
-						</ion-card-title>
-						<ion-card-subtitle style="display: flex; justify-content: space-between">
-							<span title="{{'Bank account' | translate}}">{{c.Code}}</span>
-							<span title="{{'Last checked date' | translate}}">{{c.LastCheckedDate | date: 'HH:mm dd/MM'}}</span>
-						</ion-card-subtitle>
-					</ion-card-header>
-
-					<ion-item *ngIf="c._TransactionTotal != c.WorkingBalance">
-						<ion-icon slot="start" name="flash-outline" size="small"></ion-icon>
-						<ion-label>{{'Transactions' | translate}}</ion-label>
-						<ion-badge [color]="c._TransactionTotal > 0 ? 'success':'danger'">{{c._TransactionTotal | number: '1.0-0' }}</ion-badge>
-					</ion-item>
-					<ion-item lines="none" *ngIf="c._UnrecognizedCount > 0">
-						<ion-icon slot="start" name="git-compare-outline" size="small"></ion-icon>
-						<ion-label>{{'Unrecognized' | translate}}</ion-label>
-						<ion-badge color="warning">{{c._UnrecognizedCount | number: '1.0-0' }}</ion-badge>
-					</ion-item>
-				</ion-card>
-			</ng-container>
-		</ng-container>
+	@if (pageConfig.isShowFeature && groupControl.groupList.length > 0) {
+	<ion-fab [ngClass]="{'ion-hide-md-down' : pageConfig.isSubActive}" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+		@for (g of groupControl.groupList; track g) {
+		<ion-list>
+			<!-- <ion-item-divider *ngIf="!g.IDParent">
+          <ion-label>{{g.Name}}</ion-label>
+        </ion-item-divider> -->
+			@if (g.children.length > 0) {
+			<ion-list-header lines="full">
+				<ion-label color="dark">{{g.Name}}</ion-label>
+			</ion-list-header>
+			}
+		</ion-list>
+		@for (c of g.children; track c) { @if (c.IDParent) {
+		<ion-card (click)="onGroupChange(c)" class="clickable" [color]="c.Id == groupControl.selectedGroup?.Id? 'primary': 'light' ">
+			<ion-card-header>
+				<ion-card-title title="{{'Working balance' | translate}}">
+					{{c.WorkingBalance | number: '1.0-0' }}
+					<small
+						><small><small> {{c.Currency}} </small></small></small
+					>
+				</ion-card-title>
+				<ion-card-subtitle style="display: flex; justify-content: space-between">
+					<span title="{{'Bank account' | translate}}">{{c.Code}}</span>
+					<span title="{{'Last checked date' | translate}}">{{c.LastCheckedDate | date: 'HH:mm dd/MM'}}</span>
+				</ion-card-subtitle>
+			</ion-card-header>
+			@if (c._TransactionTotal != c.WorkingBalance) {
+			<ion-item>
+				<ion-icon slot="start" name="flash-outline" size="small"></ion-icon>
+				<ion-label>{{'Transactions' | translate}}</ion-label>
+				<ion-badge [color]="c._TransactionTotal > 0 ? 'success':'danger'">{{c._TransactionTotal | number: '1.0-0' }}</ion-badge>
+			</ion-item>
+			} @if (c._UnrecognizedCount > 0) {
+			<ion-item lines="none">
+				<ion-icon slot="start" name="git-compare-outline" size="small"></ion-icon>
+				<ion-label>{{'Unrecognized' | translate}}</ion-label>
+				<ion-badge color="warning">{{c._UnrecognizedCount | number: '1.0-0' }}</ion-badge>
+			</ion-item>
+			}
+		</ion-card>
+		} } }
 	</ion-fab>
+	}
 
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 
 	<div class="safe-max-width">
 		<app-data-table
-			class="box-shadow responsive small-width  padding-number-right"
+			class="box-shadow responsive small-width padding-number-right"
 			[rows]="items"
 			[trackBy]="'Id'"
 			[(selectedRows)]="selectedItems"
@@ -93,15 +88,19 @@
 			<datatable-column class="col-remark flex-break" name="Remark" property="Remark">
 				<ng-template let-i="row" datatable-cell-template>
 					<div>
-						<a *ngIf="!query.IDAccount && i._BankAccount" class="bold" [routerLink]="['/bank-account/'+i._BankAccount.Id]">
+						@if (!query.IDAccount && i._BankAccount) {
+						<a class="bold" [routerLink]="['/bank-account/'+i._BankAccount.Id]">
 							<ion-text>{{i._BankAccount.Code}}</ion-text>
 							<small>{{i._BankAccount.Name}}</small>
 						</a>
-						<a *ngIf="i._BusinessPartner" class="bold" [routerLink]="['/business-partner/'+i._BusinessPartner.Id]">
-							<ion-text [color]="i._ReconciliationStatus?.Color">{{i._BusinessPartner.Name}}</ion-text>
+						} @if (i._BusinessPartner) {
+						<a class="bold" [routerLink]="['/business-partner/'+i._BusinessPartner.Id]">
+							<ion-text [color]="$safeNavigationMigration(i._ReconciliationStatus?.Color)">{{i._BusinessPartner.Name}}</ion-text>
 							<small>{{i._BusinessPartner.Id}}</small>
 						</a>
-						<div *ngIf="i.Remark">{{i.Remark}}</div>
+						} @if (i.Remark) {
+						<div>{{i.Remark}}</div>
+						}
 					</div>
 				</ng-template>
 			</datatable-column>
@@ -112,9 +111,11 @@
 			</datatable-column>
 			<datatable-column class="col-status" name="Reconciliation status" property="ReconciliationStatus">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge *ngIf="i._ReconciliationStatus" [color]="i._ReconciliationStatus?.Color" [title]="i._ReconciliationStatus?.Name">
+					@if (i._ReconciliationStatus) {
+					<ion-badge [color]="$safeNavigationMigration(i._ReconciliationStatus?.Color)" [title]="$safeNavigationMigration(i._ReconciliationStatus?.Name)">
 						{{i._ReconciliationStatus?.Name}}
 					</ion-badge>
+					}
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute, NavigationExtras } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -23,6 +23,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-ap-invoice-detail',
 	templateUrl: './ap-invoice-detail.page.html',
 	styleUrls: ['./ap-invoice-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class APInvoiceDetailPage extends PageBase {
@@ -257,18 +258,16 @@ export class APInvoiceDetailPage extends PageBase {
 
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.itemProvider
-				.search({
+				return this.itemProvider.search({
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
 					Keyword: term,
 					IDBranch: this.formGroup.get('IDBranch').value,
 					IDVendor: this.formGroup.get('IDSeller').value,
-				})
+				});
 			}),
-			
-			
+
 			// [
 			// 	{
 			// 		searchProvider: this.itemProvider,
@@ -382,8 +381,8 @@ export class APInvoiceDetailPage extends PageBase {
 		this.formGroup.get('CalcTotalAfterTax').setValue(calcTotalAfterTax);
 		this.formGroup.get('CalcBalance').setValue(calcTotalAfterTax - (this.formGroup.get('Paid').value ?? 0));
 	}
-	
-	IDReceiptDataSource =this.buildSelectDataSource((term) => {
+
+	IDReceiptDataSource = this.buildSelectDataSource((term) => {
 		const query: any = {
 			SortBy: ['Id_desc'],
 			Take: 20,
@@ -391,12 +390,11 @@ export class APInvoiceDetailPage extends PageBase {
 			Keyword: term,
 		};
 		const formGroup = this.formGroup;
-		if (this.formGroup.get('IDSeller')?.value && this.formGroup.get('IDPurchaseOrder').value) query.IDVendor =this. formGroup.get('IDSeller').value;
-		if (this.formGroup.get('IDBuyer')?.value && this.formGroup.get('IDPurchaseOrder').value) query.IDStorer =this. formGroup.get('IDBuyer').value;
+		if (this.formGroup.get('IDSeller')?.value && this.formGroup.get('IDPurchaseOrder').value) query.IDVendor = this.formGroup.get('IDSeller').value;
+		if (this.formGroup.get('IDBuyer')?.value && this.formGroup.get('IDPurchaseOrder').value) query.IDStorer = this.formGroup.get('IDBuyer').value;
 		return this.receiptProvider.search(query);
 	});
-	
-	
+
 	// {
 	// 	searchProvider: this.receiptProvider,
 	// 	loading: false,
@@ -643,13 +641,12 @@ export class APInvoiceDetailPage extends PageBase {
 			Skip: 0,
 			Keyword: term,
 		};
-		if (this.formGroup.get('IDSeller')?.value &&this. formGroup.get('IDReceipt').value) query.IDVendor = this.formGroup.get('IDSeller').value;
+		if (this.formGroup.get('IDSeller')?.value && this.formGroup.get('IDReceipt').value) query.IDVendor = this.formGroup.get('IDSeller').value;
 		if (this.formGroup.get('IDBuyer')?.value && this.formGroup.get('IDReceipt').value) query.IDStorer = this.formGroup.get('IDBuyer').value;
 
 		return this.purchaseOrderProvider.search(query);
 	});
-	
-	
+
 	// {
 	// 	searchProvider: this.purchaseOrderProvider,
 	// 	loading: false,
@@ -685,12 +682,11 @@ export class APInvoiceDetailPage extends PageBase {
 	// 		);
 	// 	},
 	// };
-	
+
 	IDOwnerDataSource = this.buildSelectDataSource((term) => {
 		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
-	
-	
+
 	// {
 	// 	searchProvider: this.staffProvider,
 	// 	loading: false,

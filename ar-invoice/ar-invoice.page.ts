@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SALE_OrderProvider, AC_ARInvoiceProvider, CRM_ContactProvider } from 'src/app/services/static/services.service';
@@ -16,6 +16,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-arinvoice',
 	templateUrl: './ar-invoice.page.html',
 	styleUrls: ['./ar-invoice.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ARInvoicePage extends PageBase {
@@ -49,8 +50,7 @@ export class ARInvoicePage extends PageBase {
 				dividerFn: (record, recordIndex, records) => {
 					const a = recordIndex == 0 ? new Date('2000-01-01') : new Date(records[recordIndex - 1].InvoiceDate);
 					const b = new Date(record.InvoiceDate);
-					const sameDay =
-						a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear();
+					const sameDay = a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear();
 					if (sameDay) {
 						return null;
 					}
@@ -62,12 +62,12 @@ export class ARInvoicePage extends PageBase {
 
 	preLoadData(event) {
 		//this.query.Status = "['ARInvoiceApproved','ARInvoiceRejected','ARInvoicePending']";
-		
+
 		this.query.InvoiceDateTimeFrame = {
 			From: { Type: 'Relative', IsPastDate: true, Period: 'Week', Amount: 1, IsNull: false },
 			To: { Type: 'Relative', IsPastDate: true, Period: 'Day', Amount: 0, IsNull: false },
 		};
-		
+
 		let sorted: SortConfig[] = [
 			{ Dimension: 'InvoiceDate', Order: 'DESC' },
 			{ Dimension: 'IDBranch', Order: 'DESC' },
@@ -76,38 +76,36 @@ export class ARInvoicePage extends PageBase {
 		this.pageConfig.sort = sorted;
 		this.query.IDOwner = this.pageConfig.canViewAllData ? 'all' : this.env.user.StaffID;
 
-		Promise.all([
-			this.env.getStatus('ARInvoiceStatus'),
-			this.sysConfigService.getConfig(this.env.selectedBranch, ['ARIsShowSOCode', 'ARIsShowBillNo','ARIsShowBranch'])
-		]).then((values: any) => {
-			this.statusList = values[0];
-			this.statusList.unshift({
-				Code: "['ARInvoiceApproved','ARInvoiceRejected','ARInvoicePending']",
-				Name: 'Cần xem',
-			});
-			this.statusList.unshift({ Code: '', Name: 'All' });
-			if(values[1]){
-				this.pageConfig = {
-					...this.pageConfig,
-					...values[1]
-				};
+		Promise.all([this.env.getStatus('ARInvoiceStatus'), this.sysConfigService.getConfig(this.env.selectedBranch, ['ARIsShowSOCode', 'ARIsShowBillNo', 'ARIsShowBranch'])]).then(
+			(values: any) => {
+				this.statusList = values[0];
+				this.statusList.unshift({
+					Code: "['ARInvoiceApproved','ARInvoiceRejected','ARInvoicePending']",
+					Name: 'Cần xem',
+				});
+				this.statusList.unshift({ Code: '', Name: 'All' });
+				if (values[1]) {
+					this.pageConfig = {
+						...this.pageConfig,
+						...values[1],
+					};
+				}
+
+				super.preLoadData(event);
 			}
-			
-			super.preLoadData(event);
-		});
+		);
 	}
 
 	loadedData(event) {
 		this.items.forEach((i) => {
 			i._Status = this.statusList.find((d) => d.Code == i.Status);
-			if(this.pageConfig.ARIsShowBranch){
+			if (this.pageConfig.ARIsShowBranch) {
 				i._Branch = this.env.branchList.find((b) => b.Id == i.IDBranch);
 			}
 		});
 		super.loadedData(event);
 	}
 
-	
 	createEInvoice() {
 		if (!this.pageConfig.canCreateEInvoice) {
 			return;
@@ -268,16 +266,14 @@ export class ARInvoicePage extends PageBase {
 
 	async split() {
 		let Status = this.selectedItems[0].Status;
-		if (
-			!(
-				Status == 'ARInvoiceDraft' ||
-				Status == 'ARInvoiceNew' ||
-				Status == 'ARInvoiceRejected' ||
-				Status == 'ARInvoicePending' ||
-				Status == 'ARInvoiceSplited' ||
-				Status == 'ARInvoiceMerged'
-			)
-		) {
+		if (!(
+			Status == 'ARInvoiceDraft' ||
+			Status == 'ARInvoiceNew' ||
+			Status == 'ARInvoiceRejected' ||
+			Status == 'ARInvoicePending' ||
+			Status == 'ARInvoiceSplited' ||
+			Status == 'ARInvoiceMerged'
+		)) {
 			this.env.showMessage('Your selected order cannot be split. Please choose draft, new, pending for approval or disaaproved order', 'warning');
 			return;
 		}

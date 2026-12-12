@@ -3,7 +3,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<ion-row>
 				<ion-col size="12" size-sm>
@@ -11,7 +12,6 @@
 				</ion-col>
 			</ion-row>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen" style="max-width: 1440px; margin: auto; width: 100%; position: relative; z-index: 0">
 			<div class="ion-padding">
 				<ion-grid fixed>
@@ -22,10 +22,8 @@
 									<ion-label color="primary">{{'General information' | translate}}</ion-label>
 								</ion-list-header>
 							</ion-col>
-
 							<ion-col size="12" size-sm size-xl="4">
 								<app-form-control [field]="{id:'IDAccount', label: 'IDAccount', type : 'text', form : formGroup }" (change)="saveChange()"> </app-form-control>
-
 								<app-form-control [field]="{id:'ReferenceNumber', label: 'Reference number', type : 'text', form : formGroup }" (change)="saveChange()">
 								</app-form-control>
 								<app-form-control [field]="{id:'TransactionStatus', label: 'Transaction status', type : 'text', form : formGroup }" (change)="saveChange()">
@@ -36,16 +34,14 @@
 									[field]="{id:'TransactionDate', label: 'Transaction date', type : 'datetime-local', form : formGroup }"
 									(change)="saveChange()"
 								></app-form-control>
-
 								<app-form-control [field]="{id:'Amount', label: 'Amount', type : 'number', form : formGroup }" (change)="saveChange()"> </app-form-control>
-
 								<app-form-control [field]="{id:'ReconciliationStatus', label: 'Reconciliation status', type : 'text', form : formGroup }" (change)="saveChange()">
 								</app-form-control>
 							</ion-col>
 						</ion-row>
-
 						<!-- Other information -->
-						<ion-row class="hr-group" *ngIf="item.Id">
+						@if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -64,10 +60,12 @@
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

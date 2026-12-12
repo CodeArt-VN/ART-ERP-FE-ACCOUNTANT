@@ -1,24 +1,23 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-buttons
-			slot="start "
-			*ngIf="formGroup.get('PaymentDetails').value.length>0 && formGroup.get('ReconciliationStatus').value != 'RecordFound' &&
-      formGroup.get('TransactionStatus').value == 'Success' && pageConfig.canEdit"
-			class="ion-hide-sm-down_"
-		>
+		@if (formGroup.get('PaymentDetails').value.length>0 && formGroup.get('ReconciliationStatus').value != 'RecordFound' && formGroup.get('TransactionStatus').value == 'Success'
+		&& pageConfig.canEdit) {
+		<ion-buttons slot="start " class="ion-hide-sm-down_">
 			<ion-button fill="clear" title="Create payment" (click)="CreatePayment()">
 				<ion-icon name="document-text-outline"></ion-icon>
 			</ion-button>
 		</ion-buttons>
-
-		<ion-button *ngIf="pageConfig.canEdit" (click)="FindMatchingCriteria()" title="{{'Find mactching criteria' | translate}}" color="secondary">
+		} @if (pageConfig.canEdit) {
+		<ion-button (click)="FindMatchingCriteria()" title="{{'Find mactching criteria' | translate}}" color="secondary">
 			<ion-icon name="sync-circle-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<ion-row>
 				<ion-col size="12" size-sm>
@@ -36,17 +35,13 @@
 									<ion-label color="primary">{{'General information' | translate}}</ion-label>
 								</ion-list-header>
 							</ion-col>
-
 							<ion-col size="12" size-sm size-xl="4">
 								<div class="c-control">
 									<label class="c-label" for="IDBranch"
-										>{{'Branch' | translate}}
-										<span
-											*ngIf="!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending && (formGroup.controls.IDBranch.dirty || submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{'Branch' | translate}} @if (!formGroup.controls.IDBranch.valid && !formGroup.controls.IDBranch.pending &&
+										(formGroup.controls.IDBranch.dirty || submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<ng-select
 										class="c-input"
@@ -60,23 +55,28 @@
 										placeholder="{{'Search...' | translate}}"
 									>
 										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-											<div *ngIf="i">
-												<div><span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span> <span [ngOptionHighlight]="search">{{i.Name}}</span></div>
+											@if (i) {
+											<div>
+												<div>
+													@for (l of i.levels; track l) {
+													<span>&nbsp;&nbsp;&nbsp;</span>
+													} <span [ngOptionHighlight]="search">{{i.Name}}</span>
+												</div>
 											</div>
+											}
 										</ng-template>
 									</ng-select>
 								</div>
-								<!-- 
+								<!--
             <app-form-control [field]="{ id:'IDBusinessPartner', type:'ng-select-bp', label:'Contact',dataSource:_contactDataSource
             bindValue:'Id', bindLabel:'Name', form:formGroup, clearable:true}" (change)="changeBP($event)" ></app-form-control> -->
-
 								<app-form-control
 									[field]="{id:'IDBusinessPartner',label:'Contact', type : 'ng-select-bp', form : formGroup,  dataSource: _contactDataSource, bindLabel:'Name',  bindValue: 'Id' }"
 									(change)="changeBP($event)"
 								>
 								</app-form-control>
 								<!-- <app-form-control [field]="{id:'IDAccount',label:'Account', type : 'ng-select-level', form : formGroup,  dataSource: accountList, bindLabel:'Code',  bindValue: 'Id' }" (change)="changeBP($event)">
-                </app-form-control> -->
+                    </app-form-control> -->
 								<div class="c-control">
 									<label class="c-label"> {{'Account' | translate }} </label>
 									<ng-select
@@ -92,16 +92,19 @@
 									>
 										<ng-template ng-label-tmp let-i="item">
 											{{ i.Name | translate }} | {{i.Code}}
-
 											<!-- {{ i.Name | translate }}<small color="primary"><ion-text>{{ i.Code }}</ion-text></small>  -->
 										</ng-template>
 										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-											<div *ngIf="i">
+											@if (i) {
+											<div>
 												<div>
-													<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
+													@for (l of i.levels; track l) {
+													<span>&nbsp;&nbsp;&nbsp;</span>
+													}
 													<ion-text [ngOptionHighlight]="search">{{ i.Code }} - {{i.Name }} </ion-text>
 												</div>
 											</div>
+											}
 										</ng-template>
 									</ng-select>
 								</div>
@@ -111,12 +114,12 @@
 								>
 								</app-form-control>
 								<app-form-control [field]="{id:'Amount', label: 'Amount', type : 'number', form : formGroup }" (change)="saveChange()">
-									<small label class="danger" *ngIf="differenceAmount!=0">{{'Difference: ' | translate}}{{differenceAmount}} </small>
+									@if (differenceAmount!=0) {
+									<small label class="danger">{{'Difference: ' | translate}}{{differenceAmount}} </small>
+									}
 								</app-form-control>
-
 								<app-form-control [field]="{id:'Currency', label: 'Currency', type : 'text', form : formGroup }" (change)="saveChange()"> </app-form-control>
 							</ion-col>
-
 							<ion-col size="12" size-sm size-xl="4">
 								<app-form-control [field]="{id:'ReciprocalAccount', label: 'Reciprocal account', type : 'text', form : formGroup }" (change)="saveChange()">
 								</app-form-control>
@@ -127,28 +130,39 @@
 									(change)="saveChange()"
 								>
 								</app-form-control>
-
 								<app-form-control [field]="{id:'TransactionDate', label: 'Transaction date', type : 'datetime-local', form : formGroup }" (change)="saveChange()">
 								</app-form-control>
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
-								<div class="c-control" *ngIf="item.PaymentIds?.length >0">
+								@if (item.PaymentIds?.length >0) {
+								<div class="c-control">
 									<label class="c-label"> {{'Payment list' | translate }} </label>
 									<div class="col-name">
 										<div class="textarea-style c-input">
-											<div *ngFor="let i of item.PaymentIds;let j = index">
-												<a [routerLink]="['/incoming-payment/', i]"><span *ngIf="j != 0"> | </span>{{i}}</a>
+											@for (i of item.PaymentIds; track i; let j = $index) {
+											<div>
+												<a [routerLink]="['/incoming-payment/', i]"
+													>@if (j != 0) {
+													<span> | </span>
+													}{{i}}</a
+												>
 											</div>
+											}
 										</div>
 									</div>
 								</div>
+								}
 							</ion-col>
 						</ion-row>
 						<!-- Sale order list -->
-						<ion-row class="hr-group" *ngIf="formGroup.get('TransactionStatus').value == 'Success' ">
+						@if (formGroup.get('TransactionStatus').value == 'Success' ) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
-									<ion-label color="primary" *ngIf="formGroup.get('Amount').value >=0">{{'Sale orders' | translate}}</ion-label>
-									<ion-label color="primary" *ngIf="formGroup.get('Amount').value <0">{{'Purchase orders' | translate}}</ion-label>
+									@if (formGroup.get('Amount').value >=0) {
+									<ion-label color="primary">{{'Sale orders' | translate}}</ion-label>
+									} @if (formGroup.get('Amount').value <0) {
+									<ion-label color="primary">{{'Purchase orders' | translate}}</ion-label>
+									}
 								</ion-list-header>
 							</ion-col>
 							<ion-col size="12" size-sm size-xl="8">
@@ -160,68 +174,78 @@
 											<div class="col-name cell">{{'Name' | translate}}</div>
 											<div class="col-number cell">{{'Amount' | translate}}</div>
 											<div class="col-remark cell">{{'Remark' | translate}}</div>
-											<div class="col-del cell" *ngIf="canDeletePaymentDetail"></div>
+											@if (canDeletePaymentDetail) {
+											<div class="col-del cell"></div>
+											}
 										</header>
 									</section>
 									<section class="table table-scroll">
-										<ng-container *ngFor="let c of formGroup.get('PaymentDetails')['controls'] ;let j = index">
-											<div *ngIf="c.get('IDOrder').value > 0" class="row" [ngClass]="{odd: j % 2 != 0}">
-												<div class="col-id cell">{{j+1}}</div>
-												<div class="col-id cell">
-													<a
-														*ngIf="formGroup.get('Amount').value >=0"
-														[routerLink]="['/sale-order/'+ c.get('IDOrder').value]"
-														[title]="c.get('IDOrder').value"
-														>{{c.get('IDOrder').value}}</a
-													>
-													<a
-														*ngIf="formGroup.get('Amount').value <0"
-														[routerLink]="['/purchase-order/'+ c.get('IDOrder').value]"
-														[title]="c.get('IDOrder').value"
-														>{{c.get('IDOrder').value}}</a
-													>
-												</div>
-												<div class="col-name cell">
-													<div>
-														<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
-														<span [title]="c.get('Name')?.value"> {{c.get('Name').value}}</span>
-													</div>
-												</div>
-												<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
-												<div class="col-remark cell">{{c.get('Remark').value}}</div>
-												<div class="col-del cell" (click)="removeItem(c)" *ngIf="canDeletePaymentDetail">
-													<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+										@for (c of formGroup.get('PaymentDetails')['controls'] ; track c; let j = $index) { @if (c.get('IDOrder').value > 0) {
+										<div class="row" [ngClass]="{odd: j % 2 != 0}">
+											<div class="col-id cell">{{j+1}}</div>
+											<div class="col-id cell">
+												@if (formGroup.get('Amount').value >=0) {
+												<a [routerLink]="['/sale-order/'+ c.get('IDOrder').value]" [title]="c.get('IDOrder').value">{{c.get('IDOrder').value}}</a>
+												} @if (formGroup.get('Amount').value <0) {
+												<a [routerLink]="['/purchase-order/'+ c.get('IDOrder').value]" [title]="c.get('IDOrder').value">{{c.get('IDOrder').value}}</a>
+												}
+											</div>
+											<div class="col-name cell">
+												<div>
+													<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
+													<span [title]="$safeNavigationMigration(c.get('Name')?.value)"> {{c.get('Name').value}}</span>
 												</div>
 											</div>
-										</ng-container>
-										<div class="row" *ngIf="orderPaymentCount > 1">
+											<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
+											<div class="col-remark cell">{{c.get('Remark').value}}</div>
+											@if (canDeletePaymentDetail) {
+											<div class="col-del cell" (click)="removeItem(c)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+											}
+										</div>
+										} } @if (orderPaymentCount > 1) {
+										<div class="row">
 											<div class="col-id cell"></div>
 											<div class="col-id cell"></div>
 											<div class="col-name bold cell">{{'Total :' |translate}}</div>
 											<div class="col-number bold cell">{{amountOrder | number: '1.0-0'}}</div>
 											<div class="col-remark cell"></div>
-											<div class="col-del cell" *ngIf="canDeletePaymentDetail"></div>
+											@if (canDeletePaymentDetail) {
+											<div class="col-del cell"></div>
+											}
 										</div>
+										}
 									</section>
 								</div>
-								<div class="c-control" *ngIf="pageConfig.canEdit && formGroup.controls.IDBusinessPartner.value && canDeletePaymentDetail">
-									<ion-button *ngIf="formGroup.controls.Amount.value>=0" (click)="showSaleOrderModal()" size="small" fill="outline">
+								@if (pageConfig.canEdit && formGroup.controls.IDBusinessPartner.value && canDeletePaymentDetail) {
+								<div class="c-control">
+									@if (formGroup.controls.Amount.value>=0) {
+									<ion-button (click)="showSaleOrderModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										<ion-label color="primary">{{ 'Add sale orders' | translate }}</ion-label>
 									</ion-button>
-									<ion-button *ngIf="formGroup.controls.Amount.value<0" (click)="showPurchaseOrderModal()" size="small" fill="outline">
+									} @if (formGroup.controls.Amount.value<0) {
+									<ion-button (click)="showPurchaseOrderModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										<ion-label color="primary">{{ 'Add purchase orders' | translate }}</ion-label>
 									</ion-button>
+									}
 								</div>
+								}
 							</ion-col>
 						</ion-row>
+						}
 						<!--Invoice -->
-						<ion-row class="hr-group" *ngIf="formGroup.get('TransactionStatus').value == 'Success'">
+						@if (formGroup.get('TransactionStatus').value == 'Success') {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
-									<ion-label color="primary" *ngIf="formGroup.get('Amount').value >=0">{{'AR invoices' | translate}}</ion-label>
-									<ion-label color="primary" *ngIf="formGroup.get('Amount').value <0">{{'AP invoices' | translate}}</ion-label>
+									@if (formGroup.get('Amount').value >=0) {
+									<ion-label color="primary">{{'AR invoices' | translate}}</ion-label>
+									} @if (formGroup.get('Amount').value <0) {
+									<ion-label color="primary">{{'AP invoices' | translate}}</ion-label>
+									}
 								</ion-list-header>
 							</ion-col>
 							<ion-col size="12" size-sm size-xl="8">
@@ -233,41 +257,38 @@
 											<div class="col-name cell">{{'Name' | translate}}</div>
 											<div class="col-number cell">{{'Amount' | translate}}</div>
 											<div class="col-remark cell">{{'Remark' | translate}}</div>
-											<div class="col-del cell" *ngIf="canDeletePaymentDetail"></div>
+											@if (canDeletePaymentDetail) {
+											<div class="col-del cell"></div>
+											}
 										</header>
 									</section>
 									<section class="table table-scroll">
-										<ng-container *ngFor="let c of formGroup.get('PaymentDetails')['controls'] ;let k = index">
-											<div *ngIf="c.get('IDInvoice').value > 0" class="row" [ngClass]="{odd: k % 2 != 0}">
-												<div class="col-id cell">{{k+1}}</div>
-												<div class="col-id cell">
-													<a
-														*ngIf="formGroup.get('Amount').value >= 0"
-														[routerLink]="['/arinvoice/'+ c.get('IDInvoice').value]"
-														[title]="c.get('IDInvoice').value"
-														>{{c.get('IDInvoice').value}}</a
-													>
-													<a
-														*ngIf="formGroup.get('Amount').value < 0"
-														[routerLink]="['/ap-invoice/'+ c.get('IDInvoice').value]"
-														[title]="c.get('IDInvoice').value"
-														>{{c.get('IDInvoice').value}}</a
-													>
-												</div>
-												<div class="col-name cell">
-													<div>
-														<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
-														<span [title]="c.get('Name')?.value"> {{c.get('Name').value}}</span>
-													</div>
-												</div>
-												<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
-												<div class="col-remark cell">{{c.get('Remark').value}}</div>
-												<div class="col-del cell" (click)="removeItem(c)" *ngIf="canDeletePaymentDetail">
-													<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+										@for (c of formGroup.get('PaymentDetails')['controls'] ; track c; let k = $index) { @if (c.get('IDInvoice').value > 0) {
+										<div class="row" [ngClass]="{odd: k % 2 != 0}">
+											<div class="col-id cell">{{k+1}}</div>
+											<div class="col-id cell">
+												@if (formGroup.get('Amount').value >= 0) {
+												<a [routerLink]="['/arinvoice/'+ c.get('IDInvoice').value]" [title]="c.get('IDInvoice').value">{{c.get('IDInvoice').value}}</a>
+												} @if (formGroup.get('Amount').value < 0) {
+												<a [routerLink]="['/ap-invoice/'+ c.get('IDInvoice').value]" [title]="c.get('IDInvoice').value">{{c.get('IDInvoice').value}}</a>
+												}
+											</div>
+											<div class="col-name cell">
+												<div>
+													<a (mousedown)="$event.stopPropagation()">#{{c.get('Id').value}} <ion-icon name="open-outline"></ion-icon></a>
+													<span [title]="$safeNavigationMigration(c.get('Name')?.value)"> {{c.get('Name').value}}</span>
 												</div>
 											</div>
-										</ng-container>
-										<div class="row" *ngIf="invoicePaymentCount > 1">
+											<div class="col-number bold cell">{{c.get('Amount').value | number: '1.0-0'}}</div>
+											<div class="col-remark cell">{{c.get('Remark').value}}</div>
+											@if (canDeletePaymentDetail) {
+											<div class="col-del cell" (click)="removeItem(c)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+											}
+										</div>
+										} } @if (invoicePaymentCount > 1) {
+										<div class="row">
 											<div class="col-id cell"></div>
 											<div class="col-id cell"></div>
 											<div class="col-name bold cell">{{'Total :' |translate}}</div>
@@ -275,21 +296,28 @@
 											<div class="col-remark cell"></div>
 											<div class="col-del cell"></div>
 										</div>
+										}
 									</section>
 								</div>
-								<div class="c-control" *ngIf="pageConfig.canEdit && formGroup.controls.IDBusinessPartner.value && canDeletePaymentDetail">
-									<ion-button (click)="showARInvoiceModal()" *ngIf="formGroup.controls.Amount.value>=0" size="small" fill="outline">
+								@if (pageConfig.canEdit && formGroup.controls.IDBusinessPartner.value && canDeletePaymentDetail) {
+								<div class="c-control">
+									@if (formGroup.controls.Amount.value>=0) {
+									<ion-button (click)="showARInvoiceModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										<span>{{ 'Add AR invoices' | translate }}</span>
 									</ion-button>
-									<ion-button (click)="showAPInvoiceModal()" *ngIf="formGroup.controls.Amount.value<0" size="small" fill="outline">
+									} @if (formGroup.controls.Amount.value<0) {
+									<ion-button (click)="showAPInvoiceModal()" size="small" fill="outline">
 										<ion-icon slot="start" name="add-outline"></ion-icon>
 										<span>{{ 'Add AP invoices' | translate }}</span>
 									</ion-button>
+									}
 								</div>
+								}
 							</ion-col>
 						</ion-row>
-						<ion-row class="hr-group" *ngIf="item.Id">
+						} @if (item.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -307,10 +335,12 @@
 								></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

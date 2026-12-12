@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-outgoing-payment',
 	templateUrl: 'outgoing-payment.page.html',
 	styleUrls: ['outgoing-payment.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OutgoingPaymentPage extends PageBase {
@@ -38,10 +39,10 @@ export class OutgoingPaymentPage extends PageBase {
 			(values: any) => {
 				if (values.length) {
 					this.statusList = values[0];
-					if(values[1]){
+					if (values[1]) {
 						this.pageConfig = {
 							...this.pageConfig,
-							...values[1]
+							...values[1],
 						};
 					}
 					if (this.pageConfig.OutgoingPaymentUsedApprovalModule) {

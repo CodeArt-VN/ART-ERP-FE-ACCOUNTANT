@@ -1,15 +1,9 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BANK_AccountProvider,
-	BANK_IncomingPaymentDetailProvider,
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	HRM_StaffProvider,
-} from 'src/app/services/static/services.service';
+import { BANK_AccountProvider, BANK_IncomingPaymentDetailProvider, BRA_BranchProvider, CRM_ContactProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, FormControl, FormArray, Validators } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { Subject, catchError, concat, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
@@ -21,6 +15,7 @@ import { IncomingPaymentInvoiceModalPage } from '../incoming-payment-invoice-mod
 	selector: 'app-incoming-payment-detail',
 	templateUrl: './incoming-payment-detail.page.html',
 	styleUrls: ['./incoming-payment-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class IncomingPaymentDetailPage extends PageBase {
@@ -55,7 +50,7 @@ export class IncomingPaymentDetailPage extends PageBase {
 			IDBranch: [this.env.selectedBranch],
 			Id: new FormControl({ value: '', disabled: true }),
 			IDTransaction: new FormControl({ value: '', disabled: true }),
-			IDAccount : [''],
+			IDAccount: [''],
 			Name: [''],
 			Code: [''],
 			DocumentDate: ['', Validators.required],
@@ -81,19 +76,21 @@ export class IncomingPaymentDetailPage extends PageBase {
 	}
 
 	preLoadData(event?: any): void {
-		Promise.all([this.env.getStatus('PaymentStatus'), this.env.getType('PaymentType'), this.env.getType('IncomingPaymentReason'),this.bankAccountProvider.read()]).then((values: any) => {
-			if (values.length) {
-				this.statusList = values[0].filter((d) => d.Code != 'PaymentStatus');
-				this.typeDataSource = values[1].filter((d) => d.Code == 'Cash' || d.Code == 'Card' || d.Code == 'Transfer');
-				if (values[2].length == 0)
-					this.paymentReasonList = [
-						{ Name: 'Payment of invoice', Code: 'PaymentOfInvoice' },
-						{ Name: 'Payment of sale order', Code: 'PaymentOfSO' },
-					];
-				this.bankAccountList = values[3].data;
+		Promise.all([this.env.getStatus('PaymentStatus'), this.env.getType('PaymentType'), this.env.getType('IncomingPaymentReason'), this.bankAccountProvider.read()]).then(
+			(values: any) => {
+				if (values.length) {
+					this.statusList = values[0].filter((d) => d.Code != 'PaymentStatus');
+					this.typeDataSource = values[1].filter((d) => d.Code == 'Cash' || d.Code == 'Card' || d.Code == 'Transfer');
+					if (values[2].length == 0)
+						this.paymentReasonList = [
+							{ Name: 'Payment of invoice', Code: 'PaymentOfInvoice' },
+							{ Name: 'Payment of sale order', Code: 'PaymentOfSO' },
+						];
+					this.bankAccountList = values[3].data;
+				}
+				super.preLoadData(event);
 			}
-			super.preLoadData(event);
-		});
+		);
 	}
 
 	loadData(event?: any): void {
@@ -373,10 +370,10 @@ export class IncomingPaymentDetailPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
-	
+
 	// {
 	// 	searchProvider: this.contactProvider,
 	// 	loading: false,
@@ -409,12 +406,11 @@ export class IncomingPaymentDetailPage extends PageBase {
 	// 		);
 	// 	},
 	// };
-	
-	
+
 	_staffDataSource = this.buildSelectDataSource((term) => {
 		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
-	
+
 	// {
 	// 	searchProvider: this.staffProvider,
 	// 	loading: false,
